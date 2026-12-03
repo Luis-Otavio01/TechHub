@@ -1,118 +1,268 @@
 (() => {
-    const element = document.getElementById("farm-map");
-    if (!element || !window.L) {
-        return;
+  const element = document.getElementById("farm-map");
+  if (!element) return;
+
+  const properties = (JSON.parse(element.dataset.properties || "[]") || []).map(
+    (property) => ({
+      name: property.name ?? property.Name,
+      city: property.city ?? property.City,
+      state: property.state ?? property.State,
+      latitude: property.latitude ?? property.Latitude,
+      longitude: property.longitude ?? property.Longitude,
+    }),
+  );
+  const fields = (JSON.parse(element.dataset.fields || "[]") || []).map(
+    (field) => ({
+      id: field.id ?? field.Id,
+      propertyId: field.propertyId ?? field.PropertyId,
+      name: field.name ?? field.Name,
+      propertyName: field.propertyName ?? field.PropertyName,
+      areaHectares: field.areaHectares ?? field.AreaHectares,
+      calculatedAreaHectares:
+        field.calculatedAreaHectares ?? field.CalculatedAreaHectares,
+      latitude: field.latitude ?? field.Latitude,
+      longitude: field.longitude ?? field.Longitude,
+      boundaryCoordinates:
+        field.boundaryCoordinates ?? field.BoundaryCoordinates,
+      operationCount: field.operationCount ?? field.OperationCount,
+      soilType: field.soilType ?? field.SoilType,
+      cropType: field.cropType ?? field.CropType,
+      plantingDate: field.plantingDate ?? field.PlantingDate,
+      expectedHarvestDate:
+        field.expectedHarvestDate ?? field.ExpectedHarvestDate,
+      openAlertCount: field.openAlertCount ?? field.OpenAlertCount,
+      assignedAlertCount: field.assignedAlertCount ?? field.AssignedAlertCount,
+    }),
+  );
+
+  if (!fields.length) {
+    showMessage("Nenhum talhão disponível para os filtros selecionados.");
+    return;
+  }
+
+  if (!window.L) {
+    renderFallbackMap(element, fields);
+    return;
+  }
+
+  const map = L.map(element, {
+    crs: L.CRS.EPSG3857,
+    zoomControl: true,
+    scrollWheelZoom: true,
+    attributionControl: false,
+  });
+
+  const bounds = L.latLngBounds([]);
+
+  const ruralMap = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Mapa © Esri", maxZoom: 20 },
+  ).addTo(map);
+
+  const satellite = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Imagens © Esri", maxZoom: 20 },
+  );
+
+  const satelliteLabels = L.tileLayer(
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Rótulos © Esri", maxZoom: 20, pane: "overlayPane" },
+  );
+
+  const mapLabels = L.tileLayer(
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Mapas © Esri", maxZoom: 20 },
+  );
+
+  L.control
+    .layers(
+      { "Mapa rural claro": ruralMap, Satélite: satellite },
+      { "Nomes e limites": satelliteLabels },
+      { position: "topright", collapsed: false },
+    )
+    .addTo(map);
+
+  L.control
+    .attribution({ position: "bottomright", prefix: false })
+    .addAttribution("Agro Vision Hub · Visualização simulada")
+    .addTo(map);
+
+  const palette = {
+    Soja: ["#9fcb52", "#4e7a35"],
+    Milho: ["#e5c95a", "#a06d24"],
+    Algodão: ["#86cbb7", "#397f70"],
+    Feijão: ["#d69c73", "#8b5a3c"],
+    Reserva: ["#6aaa7a", "#315c43"],
+  };
+
+  fields.forEach((field) => {
+    let geometry = null;
+    if (field.boundaryCoordinates) {
+      try {
+        geometry = JSON.parse(field.boundaryCoordinates);
+      } catch {
+        geometry = null;
+      }
     }
 
-    const map = L.map(element, { scrollWheelZoom: false });
-    const bounds = L.latLngBounds([]);
-    let hasGeometry = false;
+    const colors = palette[field.cropType] || ["#a9c96d", "#486c34"];
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    if (geometry) {
+      const polygon = L.geoJSON(geometry, {
+        style: {
+          color: colors[1],
+          fillColor: colors[0],
+          fillOpacity: 0.76,
+          weight: 2.5,
+          lineJoin: "round",
+        },
+      }).addTo(map);
+
+      polygon.bindTooltip(
+        `<strong>${escapeHtml(field.name)}</strong><br>${escapeHtml(field.cropType)} · ${Number(field.areaHectares).toFixed(2)} ha`,
+        {
+          sticky: true,
+          direction: "top",
+          className: "farm-map-tooltip",
+        },
+      );
+
+      polygon.bindPopup(popupContent(field), { maxWidth: 280 });
+      polygon.eachLayer((layer) => {
+        layer.on("mouseover", () =>
+          layer.setStyle({ fillOpacity: 0.92, weight: 4 }),
+        );
+        layer.on("mouseout", () =>
+          layer.setStyle({ fillOpacity: 0.76, weight: 2.5 }),
+        );
+      });
+
+      if (polygon.getBounds().isValid()) bounds.extend(polygon.getBounds());
+    } else if (isCoordinate(field.latitude, field.longitude)) {
+      const marker = L.circleMarker([field.latitude, field.longitude], {
+        radius: 12,
+        color: colors[1],
+        fillColor: colors[0],
+        fillOpacity: 0.9,
+        weight: 3,
+      }).addTo(map);
+      marker.bindPopup(popupContent(field));
+      bounds.extend(marker.getLatLng());
+    }
+  });
+
+  properties.forEach((property) => {
+    if (!isCoordinate(property.latitude, property.longitude)) return;
+    const marker = L.marker([property.latitude, property.longitude], {
+      icon: L.divIcon({
+        className: "farm-property-marker",
+        html: `<div class="farm-property-marker__pin"><span>AV</span></div>`,
+        iconSize: [48, 48],
+        iconAnchor: [24, 48],
+        popupAnchor: [0, -42],
+      }),
     }).addTo(map);
+    marker.bindPopup(
+      `<strong>${escapeHtml(property.name)}</strong><br>${escapeHtml(property.city)}, ${escapeHtml(property.state)}`,
+    );
+    bounds.extend(marker.getLatLng());
+  });
 
-    try {
-        const properties = JSON.parse(element.dataset.properties || "[]");
-        const fields = JSON.parse(element.dataset.fields || "[]");
+  if (bounds.isValid()) {
+    map.fitBounds(bounds.pad(0.12), { maxZoom: 16 });
+  } else {
+    map.setView([-16.47, -54.635], 13);
+  }
 
-        properties.forEach(property => {
-            if (!isCoordinate(property.latitude, property.longitude)) {
-                return;
-            }
+  const legend = L.control({ position: "bottomleft" });
+  legend.onAdd = () => {
+    const container = L.DomUtil.create("div", "farm-map-legend");
+    container.innerHTML = `
+            <strong>Legenda dos talhões</strong>
+            <div><i style="background:#9fcb52"></i> Soja</div>
+            <div><i style="background:#e5c95a"></i> Milho</div>
+            <div><i style="background:#86cbb7"></i> Algodão</div>
+            <div><i style="background:#d69c73"></i> Feijão</div>
+            <div><i style="background:#6aaa7a"></i> Reserva</div>`;
+    return container;
+  };
+  legend.addTo(map);
 
-            const marker = L.circleMarker([property.latitude, property.longitude], {
-                radius: 9,
-                color: "#173c2a",
-                fillColor: "#173c2a",
-                fillOpacity: 0.9,
-                weight: 2
-            }).addTo(map);
-            marker.bindPopup(popupContent(
-                property.name,
-                `${property.city}, ${property.state}`,
-                null));
-            bounds.extend(marker.getLatLng());
-            hasGeometry = true;
-        });
+  setTimeout(() => map.invalidateSize(), 100);
 
-        fields.forEach(field => {
-            if (field.boundaryCoordinates) {
-                const geoJson = JSON.parse(field.boundaryCoordinates);
-                const polygon = L.geoJSON(geoJson, {
-                    style: {
-                        color: "#173c2a",
-                        fillColor: "#b7ed43",
-                        fillOpacity: 0.35,
-                        weight: 2
-                    }
-                }).addTo(map);
-                polygon.eachLayer(layer => {
-                    layer.bindPopup(popupContent(
-                        field.name,
-                        `${field.propertyName} · ${Number(field.areaHectares).toFixed(2)} ha`,
-                        field.operationCount));
-                });
-                if (polygon.getBounds().isValid()) {
-                    bounds.extend(polygon.getBounds());
-                    hasGeometry = true;
-                }
-            } else if (isCoordinate(field.latitude, field.longitude)) {
-                const marker = L.circleMarker([field.latitude, field.longitude], {
-                    radius: 7,
-                    color: "#173c2a",
-                    fillColor: "#b7ed43",
-                    fillOpacity: 1,
-                    weight: 2
-                }).addTo(map);
-                marker.bindPopup(popupContent(
-                    field.name,
-                    `${field.propertyName} · ${Number(field.areaHectares).toFixed(2)} ha`,
-                    field.operationCount));
-                bounds.extend(marker.getLatLng());
-                hasGeometry = true;
-            }
-        });
-    } catch {
-        showMessage("Não foi possível interpretar uma das geometrias cadastradas.");
+  function popupContent(field) {
+    const planting = field.plantingDate
+      ? formatDate(field.plantingDate)
+      : "Não informado";
+    const harvest = field.expectedHarvestDate
+      ? formatDate(field.expectedHarvestDate)
+      : "Não informada";
+    const soil = field.soilType || "Não informado";
+    return `<div class="farm-map-popup">
+            <span class="farm-map-popup__kicker">TALHÃO</span>
+            <strong>${escapeHtml(field.name)}</strong>
+            <div class="farm-map-popup__grid">
+                <span>${escapeHtml(field.cropType || "Não informada")}</span>
+                <span>${Number(field.areaHectares).toFixed(2)} ha</span>
+                <span>Solo: ${escapeHtml(soil)}</span>
+                <span>Plantio: ${escapeHtml(planting)}</span>
+                <span>Colheita: ${escapeHtml(harvest)}</span>
+                <span>Alertas: ${field.openAlertCount || 0} abertos</span>
+            </div>
+        </div>`;
+  }
+
+  function formatDate(value) {
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime())
+      ? String(value)
+      : date.toLocaleDateString("pt-BR");
+  }
+
+  function isCoordinate(latitude, longitude) {
+    return (
+      Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude))
+    );
+  }
+
+  function escapeHtml(value) {
+    const div = document.createElement("div");
+    div.textContent = String(value ?? "");
+    return div.innerHTML;
+  }
+
+  function showMessage(message) {
+    const errorElement = document.getElementById("farm-map-error");
+    if (errorElement) {
+      errorElement.textContent = message;
+      errorElement.hidden = false;
     }
+  }
 
-    if (hasGeometry && bounds.isValid()) {
-        map.fitBounds(bounds.pad(0.15), { maxZoom: 15 });
-    } else {
-        map.remove();
-        element.hidden = true;
-        showMessage("Não há coordenadas ou polígonos válidos para os filtros selecionados.");
-    }
-
-    function isCoordinate(latitude, longitude) {
-        return Number.isFinite(Number(latitude))
-            && Number.isFinite(Number(longitude))
-            && latitude !== null
-            && longitude !== null;
-    }
-
-    function popupContent(title, subtitle, operationCount) {
-        const container = document.createElement("div");
-        const heading = document.createElement("strong");
-        heading.textContent = title;
-        const detail = document.createElement("div");
-        detail.textContent = subtitle;
-        container.append(heading, detail);
-        if (operationCount !== null) {
-            const operations = document.createElement("div");
-            operations.textContent = `Operações confirmadas: ${operationCount}`;
-            container.append(operations);
-        }
-        return container;
-    }
-
-    function showMessage(message) {
-        const errorElement = document.getElementById("farm-map-error");
-        if (errorElement) {
-            errorElement.textContent = message;
-            errorElement.hidden = false;
-        }
-    }
+  function renderFallbackMap(container, fallbackFields) {
+    const palette = {
+      Soja: ["#9fcb52", "#4e7a35"],
+      Milho: ["#e5c95a", "#a06d24"],
+      Algodão: ["#86cbb7", "#397f70"],
+      Feijão: ["#d69c73", "#8b5a3c"],
+      Reserva: ["#6aaa7a", "#315c43"],
+    };
+    const shapes = [
+      ["95,54 300,35 314,175 113,190", 0],
+      ["325,42 510,70 485,205 330,180", 1],
+      ["118,205 312,188 340,335 95,350", 2],
+      ["360,218 520,210 548,350 355,340", 3],
+      ["70,375 555,365 590,520 48,510", 4],
+    ];
+    const polygons = fallbackFields
+      .slice(0, 5)
+      .map((field, index) => {
+        const [points, shapeIndex] =
+          shapes[index] || shapes[index % shapes.length];
+        const colors = palette[field.cropType] || ["#a9c96d", "#486c34"];
+        return `<g><polygon points="${points}" fill="${colors[0]}" fill-opacity="0.82" stroke="${colors[1]}" stroke-width="4"><title>${escapeHtml(field.name)} — ${escapeHtml(field.cropType)} — ${Number(field.areaHectares).toFixed(2)} ha</title></polygon><text x="${[205, 420, 220, 448, 310][index] || 300}" y="${[120, 128, 270, 278, 440][index] || 300}" text-anchor="middle" fill="#173c2a" font-size="14" font-weight="700">${escapeHtml(field.name)}</text></g>`;
+      })
+      .join("");
+    container.innerHTML = `<svg viewBox="0 0 640 560" width="100%" height="100%" role="img" aria-label="Mapa visual da fazenda"><rect width="640" height="560" fill="#edf4e8"/><path d="M40 40H600V520H40Z" fill="#f7faf5" stroke="#b9cbbd" stroke-width="2"/><g stroke="#dbe6dc" stroke-width="1"><path d="M40 120H600M40 200H600M40 280H600M40 360H600M40 440H600M120 40V520M200 40V520M280 40V520M360 40V520M440 40V520M520 40V520"/></g>${polygons}<g transform="translate(520 38)"><circle r="18" fill="#173c2a"/><text x="0" y="5" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">AV</text></g></svg>`;
+  }
 })();

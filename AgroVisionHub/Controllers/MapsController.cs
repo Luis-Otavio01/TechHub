@@ -106,7 +106,17 @@ public sealed class MapsController(
                 BoundaryCoordinates = field.BoundaryCoordinates,
                 OperationCount = field.AgriculturalOperations.Count(operation =>
                     operation.OwnerUserId == ownerUserId
-                    && operation.Status == AgriculturalOperationStatus.Confirmed)
+                    && operation.Status == AgriculturalOperationStatus.Confirmed),
+                SoilType = field.SoilType,
+                CropType = field.CropType,
+                PlantingDate = field.PlantingDate,
+                ExpectedHarvestDate = field.ExpectedHarvestDate,
+                OpenAlertCount = field.Alerts.Count(alert =>
+                    alert.OwnerUserId == ownerUserId
+                    && alert.Status == FieldAlertStatus.Open),
+                AssignedAlertCount = field.Alerts.Count(alert =>
+                    alert.OwnerUserId == ownerUserId
+                    && alert.Status == FieldAlertStatus.Assigned)
             })
             .ToListAsync();
         model.FieldFeatures = fieldFeatures
@@ -121,7 +131,13 @@ public sealed class MapsController(
                 Latitude = field.Latitude,
                 Longitude = field.Longitude,
                 BoundaryCoordinates = field.BoundaryCoordinates,
-                OperationCount = field.OperationCount
+                OperationCount = field.OperationCount,
+                SoilType = field.SoilType,
+                CropType = field.CropType,
+                PlantingDate = field.PlantingDate,
+                ExpectedHarvestDate = field.ExpectedHarvestDate,
+                OpenAlertCount = field.OpenAlertCount,
+                AssignedAlertCount = field.AssignedAlertCount
             })
             .ToList();
 

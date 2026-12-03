@@ -41,8 +41,7 @@ public sealed class FieldAlertsController(
             alerts = alerts.Where(alert => alert.Status == model.Status.Value);
         }
 
-        model.Alerts = await alerts
-            .OrderByDescending(alert => alert.ReportedAt)
+        model.Alerts = (await alerts
             .Select(alert => new FieldAlertListItemViewModel
             {
                 Id = alert.Id,
@@ -57,7 +56,9 @@ public sealed class FieldAlertsController(
                     .Select(assignment => assignment.Drone.Name)
                     .FirstOrDefault()
             })
-            .ToListAsync();
+            .ToListAsync())
+            .OrderByDescending(alert => alert.ReportedAt)
+            .ToList();
 
         return View(model);
     }

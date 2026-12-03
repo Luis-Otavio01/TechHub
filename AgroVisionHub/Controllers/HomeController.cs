@@ -98,20 +98,33 @@ public class HomeController(
         var treatedAreaHectares = await confirmedOperations
             .Select(operation => (decimal?)operation.AreaTreatedHectares)
             .SumAsync() ?? 0m;
-        var recentOperations = await confirmedOperations
+        var recentOperations = (await confirmedOperations
+            .Take(100)
+            .Select(operation => new
+            {
+                operation.Id,
+                PropertyName = operation.Property.Name,
+                FieldName = operation.Field.Name,
+                ProductName = operation.Product.Name,
+                operation.AreaTreatedHectares,
+                operation.OperationDate,
+                operation.Status,
+                operation.ConfirmedAt
+            })
+            .ToListAsync())
             .OrderByDescending(operation => operation.ConfirmedAt)
             .Take(5)
             .Select(operation => new AgriculturalOperationDashboardItemViewModel
             {
                 Id = operation.Id,
-                PropertyName = operation.Property.Name,
-                FieldName = operation.Field.Name,
-                ProductName = operation.Product.Name,
+                PropertyName = operation.PropertyName,
+                FieldName = operation.FieldName,
+                ProductName = operation.ProductName,
                 AreaTreatedHectares = operation.AreaTreatedHectares,
                 OperationDate = operation.OperationDate,
                 Status = operation.Status
             })
-            .ToListAsync();
+            .ToList();
         var operationsByProperty = await properties
             .OrderBy(property => property.Name)
             .Select(property => new PropertyOperationSummaryViewModel
@@ -143,9 +156,8 @@ public class HomeController(
             alert.Status == Models.Entities.FieldAlertStatus.Open);
         var assignedFieldAlertCount = await fieldAlerts.CountAsync(alert =>
             alert.Status == Models.Entities.FieldAlertStatus.Assigned);
-        var recentFieldAlerts = await fieldAlerts
-            .OrderByDescending(alert => alert.ReportedAt)
-            .Take(5)
+        var recentFieldAlerts = (await fieldAlerts
+            .Take(100)
             .Select(alert => new FieldAlertDashboardItemViewModel
             {
                 Id = alert.Id,
@@ -156,7 +168,10 @@ public class HomeController(
                 Status = alert.Status,
                 ReportedAt = alert.ReportedAt
             })
-            .ToListAsync();
+            .ToListAsync())
+            .OrderByDescending(alert => alert.ReportedAt)
+            .Take(5)
+            .ToList();
 
         return View(new HomeDashboardViewModel
         {

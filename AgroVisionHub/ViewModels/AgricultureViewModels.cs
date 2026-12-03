@@ -568,6 +568,18 @@ public sealed class MapFieldFeatureViewModel
     public string? BoundaryCoordinates { get; init; }
 
     public int OperationCount { get; init; }
+
+    public string? SoilType { get; init; }
+
+    public string CropType { get; init; } = string.Empty;
+
+    public DateOnly? PlantingDate { get; init; }
+
+    public DateOnly? ExpectedHarvestDate { get; init; }
+
+    public int OpenAlertCount { get; init; }
+
+    public int AssignedAlertCount { get; init; }
 }
 
 public sealed class MapPropertyFeatureViewModel

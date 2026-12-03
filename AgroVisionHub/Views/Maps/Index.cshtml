@@ -5,15 +5,26 @@
     ViewData["Title"] = "Mapas agrícolas";
 }
 
-<section class="page-header">
+<section class="farm-map-page-header">
     <div>
-        <p class="eyebrow">VISUALIZAÇÃO GEOGRÁFICA</p>
-        <h1>@(Model.PropertyName ?? "Mapa das propriedades")</h1>
-        <p class="text-muted">O mapa apresenta somente coordenadas e polígonos cadastrados pelo produtor. Nenhuma localização é estimada.</p>
+        <p class="eyebrow">MONITORAMENTO GEOGRÁFICO</p>
+        <h1>@(Model.PropertyName ?? "Mapa da operação rural")</h1>
+        <p>Visão consolidada da propriedade, culturas, áreas, plantio, previsão de colheita e ocorrências.</p>
+    </div>
+    <div class="farm-map-status">
+        <span class="farm-map-status-dot"></span>
+        Dados da fazenda atualizados
     </div>
 </section>
 
-<form asp-action="Index" method="get" class="filter-panel">
+<section class="farm-map-kpis" aria-label="Resumo da fazenda">
+    <article><span>Talhões</span><strong>@Model.FieldFeatures.Count</strong><small>áreas mapeadas</small></article>
+    <article><span>Área total</span><strong>@Model.FieldFeatures.Sum(field => field.AreaHectares).ToString("N0") ha</strong><small>área cadastrada</small></article>
+    <article><span>Culturas</span><strong>@Model.FieldFeatures.Select(field => field.CropType).Where(value => !string.IsNullOrWhiteSpace(value)).Distinct().Count()</strong><small>tipos produtivos</small></article>
+    <article><span>Alertas abertos</span><strong>@Model.FieldFeatures.Sum(field => field.OpenAlertCount)</strong><small>demanda de campo</small></article>
+</section>
+
+<form asp-action="Index" method="get" class="filter-panel farm-map-filter">
     <div class="form-grid">
         <div class="form-field">
             <label asp-for="PropertyId">Propriedade</label>
@@ -43,14 +54,12 @@
 </form>
 
 <section class="map-panel">
-    <div id="farm-map"
-         class="farm-map-canvas"
-         role="img"
+    <div id="farm-map" class="farm-map-canvas" role="img"
          aria-label="Mapa com as propriedades e talhões com coordenadas cadastradas"
          data-properties="@JsonSerializer.Serialize(Model.PropertyFeatures)"
          data-fields="@JsonSerializer.Serialize(Model.FieldFeatures)"></div>
     <div id="farm-map-error" class="alert alert-info" role="status" hidden></div>
-    <p class="field-help">Camada cartográfica © OpenStreetMap. O serviço de mapas recebe a região exibida para carregar os tiles; as coordenadas e polígonos vêm dos seus cadastros.</p>
+    <p class="field-help">Visualização local da propriedade: os polígonos e informações exibidos vêm do cadastro da fazenda.</p>
 </section>
 
 <div class="map-feature-grid">
@@ -65,21 +74,29 @@
             <div class="table-responsive">
                 <table class="table">
                     <thead>
-                        <tr><th>Talhão</th><th>Propriedade</th><th>Área cadastrada</th><th>Área calculada*</th><th>Operações confirmadas</th></tr>
+                        <tr>
+                            <th>Talhão</th>
+                            <th>Propriedade</th>
+                            <th>Cultura / solo</th>
+                            <th>Área cadastrada</th>
+                            <th>Calendário</th>
+                            <th>Operações</th>
+                            <th>Alertas</th>
+                        </tr>
                     </thead>
                     <tbody>
-                    @foreach (var field in Model.FieldFeatures)
-                    {
-                        <tr>
-                            <td><a asp-controller="Fields" asp-action="Details" asp-route-id="@field.Id">@field.Name</a></td>
-                            <td>@field.PropertyName</td>
-                            <td>@field.AreaHectares.ToString("N2") ha</td>
-                            <td>@(field.CalculatedAreaHectares?.ToString("N2") ?? "Indisponível")@(field.CalculatedAreaHectares.HasValue ? " ha" : "")</td>
-                            <td>
-                                <a asp-action="Index" asp-route-propertyId="@field.PropertyId" asp-route-fieldId="@field.Id">@field.OperationCount</a>
-                            </td>
-                        </tr>
-                    }
+                        @foreach (var field in Model.FieldFeatures)
+                        {
+                            <tr>
+                                <td><a asp-controller="Fields" asp-action="Details" asp-route-id="@field.Id">@field.Name</a></td>
+                                <td>@field.PropertyName</td>
+                                <td><strong>@field.CropType</strong><br /><span class="text-muted">@(field.SoilType ?? "Solo não informado")</span></td>
+                                <td>@field.AreaHectares.ToString("N2") ha</td>
+                                <td>Plantio: @(field.PlantingDate?.ToString("dd/MM/yyyy") ?? "—")<br />Colheita: @(field.ExpectedHarvestDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td><a asp-action="Index" asp-route-propertyId="@field.PropertyId" asp-route-fieldId="@field.Id">@field.OperationCount</a></td>
+                                <td><span class="status-badge @(field.OpenAlertCount > 0 ? "status-pending" : "status-active")">@field.OpenAlertCount abertos</span></td>
+                            </tr>
+                        }
                     </tbody>
                 </table>
             </div>
@@ -98,15 +115,13 @@
             else
             {
                 <ul class="map-operation-list">
-                @foreach (var operation in Model.RelatedOperations)
-                {
-                    <li>
-                        <a asp-controller="AgriculturalOperations" asp-action="Details" asp-route-id="@operation.Id">
-                            @operation.ProductName · @operation.OperationDate.ToString("dd/MM/yyyy")
-                        </a>
-                        <span>@operation.AreaTreatedHectares.ToString("N2") ha · @(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")</span>
-                    </li>
-                }
+                    @foreach (var operation in Model.RelatedOperations)
+                    {
+                        <li>
+                            <a asp-controller="AgriculturalOperations" asp-action="Details" asp-route-id="@operation.Id">@operation.ProductName · @operation.OperationDate.ToString("dd/MM/yyyy")</a>
+                            <span>@operation.AreaTreatedHectares.ToString("N2") ha · @(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")</span>
+                        </li>
+                    }
                 </ul>
             }
         </section>
@@ -114,16 +129,9 @@
 </div>
 
 @section Styles {
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-          crossorigin="anonymous"
-          referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 }
 @section Scripts {
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-            crossorigin="anonymous"
-            referrerpolicy="no-referrer"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="~/js/farm-map.js" asp-append-version="true"></script>
 }

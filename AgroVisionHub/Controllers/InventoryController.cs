@@ -137,14 +137,12 @@ public sealed class InventoryController(
             return NotFound();
         }
 
-        lot.Movements = await dbContext.StockMovements
+        lot.Movements = (await dbContext.StockMovements
             .AsNoTracking()
             .Where(movement => movement.StockLotId == id
                 && movement.OwnerUserId == ownerUserId)
-            .OrderByDescending(movement => movement.OccurredAt)
             .Select(movement => new StockMovementListItemViewModel
             {
-                Id = movement.Id,
                 Type = movement.Type,
                 QuantityChange = movement.QuantityChange,
                 BalanceAfter = movement.BalanceAfter,
@@ -152,7 +150,9 @@ public sealed class InventoryController(
                 OccurredAt = movement.OccurredAt,
                 OperationId = movement.OperationId
             })
-            .ToListAsync();
+            .ToListAsync())
+            .OrderByDescending(movement => movement.OccurredAt)
+            .ToList();
 
         ViewData["StatusMessage"] = TempData["InventoryStatus"];
         return View(lot);

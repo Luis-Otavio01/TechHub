@@ -11,284 +11,390 @@
                 AGRO VISION HUB <span>/</span> GESTÃO INTELIGENTE
             </span>
             <h1>O campo em foco.<br /><em>A gestão no controle.</em></h1>
-            <p>Propriedades, operações e alertas em um só lugar. Acompanhe sua rotina rural com dados da sua própria fazenda.</p>
-            <div class="home-hero-actions">
-                <a class="home-button home-button-lime" asp-controller="Properties" asp-action="Create">
-                    Adicionar propriedade
-                    <span aria-hidden="true">→</span>
-                </a>
-                <a class="home-button home-button-glass" asp-controller="Maps" asp-action="Index">Abrir mapa agrícola</a>
-            </div>
-        </div>
-        <div class="home-hero-overview" aria-label="Resumo de vigilância">
-            <div class="home-overview-top">
-                <span class="home-overview-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></svg>
-                </span>
-                <span>VISÃO DA OPERAÇÃO</span>
-                <span class="home-live-pill"><i></i> Atualizado</span>
-            </div>
-            <div class="home-overview-alert">
-                <span class="home-overview-alert-mark" aria-hidden="true">!</span>
-                <div>
-                    <small>ALERTAS ABERTOS</small>
-                    <strong>@Model.OpenFieldAlertCount</strong>
-                </div>
-                <a asp-controller="FieldAlerts" asp-action="Index" aria-label="Abrir alertas">→</a>
-            </div>
-            <div class="home-overview-divider"></div>
-            <div class="home-overview-drone">
-                <span class="home-drone-glyph" aria-hidden="true">
-                    <svg viewBox="0 0 32 32"><path d="m16 16-7-7M16 16l7-7M16 16l-7 7M16 16l7 7M10 9H4M28 9h-6M10 23H4M28 23h-6" /><circle cx="16" cy="16" r="3" /></svg>
-                </span>
-                <span><strong>@Model.AvailableDroneCount</strong><small>drone(s) disponível(is)</small></span>
-                <a asp-controller="Drones" asp-action="Index">Frota <span aria-hidden="true">→</span></a>
-            </div>
-            <p class="home-overview-note">Alertas registrados manualmente · sem controle automático de voo</p>
-        </div>
-        <div class="home-hero-grid-pattern" aria-hidden="true"></div>
-    </section>
-
-    <section class="home-kpi-grid" aria-label="Indicadores da propriedade">
-        <article class="home-kpi-card">
-            <span class="home-kpi-icon home-kpi-icon-green" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M8 9h.01M16 9h.01" /></svg>
-            </span>
-            <span class="home-kpi-label">Propriedades</span>
-            <strong>@Model.PropertyCount</strong>
-            <a asp-controller="Properties" asp-action="Index">Gerenciar propriedades <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="home-kpi-card">
-            <span class="home-kpi-icon home-kpi-icon-lime" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="m4 5 6-2 5 3 5-2v15l-5 2-5-3-6 2zM10 3v15M15 6v15" /></svg>
-            </span>
-            <span class="home-kpi-label">Talhões mapeados</span>
-            <strong>@Model.FieldCount</strong>
-            <a asp-controller="Fields" asp-action="Index">@Model.TotalFieldAreaHectares.ToString("N2") ha cadastrados <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="home-kpi-card">
-            <span class="home-kpi-icon home-kpi-icon-blue" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7" /></svg>
-            </span>
-            <span class="home-kpi-label">Operações confirmadas</span>
-            <strong>@Model.ConfirmedAgriculturalOperationCount</strong>
-            <a asp-controller="AgriculturalOperations" asp-action="Index">@Model.TreatedAreaHectares.ToString("N2") ha tratados <span aria-hidden="true">→</span></a>
-        </article>
-        <article class="home-kpi-card">
-            <span class="home-kpi-icon home-kpi-icon-amber" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 3v18M4 7h16M6 7l-3 6h6L6 7ZM18 7l-3 6h6l-3-6ZM8 21h8" /></svg>
-            </span>
-            <span class="home-kpi-label">Equipamentos ativos</span>
-            <strong>@Model.ActiveEquipmentCount</strong>
-            <a asp-controller="Tractors" asp-action="Index">@Model.EquipmentUnderMaintenanceCount em manutenção <span aria-hidden="true">→</span></a>
-        </article>
-    </section>
-
-    <section class="home-section-heading">
-        <div>
-            <span class="properties-eyebrow">ACESSO RÁPIDO</span>
-            <h2>Seus módulos de gestão</h2>
-        </div>
-        <span class="home-section-caption">Visão consolidada da sua operação</span>
-    </section>
-
-    <section class="home-module-grid" aria-label="Módulos de gestão">
-        <article class="home-module-card home-module-drone">
-            <div class="home-module-top">
-                <span class="home-module-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32"><path d="m16 16-7-7M16 16l7-7M16 16l-7 7M16 16l7 7M10 9H4M28 9h-6M10 23H4M28 23h-6" /><circle cx="16" cy="16" r="3" /></svg>
-                </span>
-                <span class="home-module-tag">CAMPO</span>
-            </div>
-            <h3>Drones &amp; vistorias</h3>
-            <p>Organize a frota e encaminhe observações registradas em talhões para uma vistoria manual.</p>
-            <div class="home-module-metrics">
-                <span><strong>@Model.DroneCount</strong> cadastrados</span>
-                <span><strong>@Model.OpenFieldAlertCount</strong> alertas abertos</span>
-            </div>
-            <div class="home-module-links">
-                <a asp-controller="Drones" asp-action="Index">Frota de drones <span aria-hidden="true">→</span></a>
-                <a asp-controller="FieldAlerts" asp-action="Index">Central de alertas <span aria-hidden="true">→</span></a>
-            </div>
-        </article>
-        <article class="home-module-card">
-            <div class="home-module-top">
-                <span class="home-module-icon home-module-icon-field" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="m4 5 6-2 5 3 5-2v15l-5 2-5-3-6 2zM10 3v15M15 6v15" /></svg>
-                </span>
-                <span class="home-module-tag">PRODUÇÃO</span>
-            </div>
-            <h3>Propriedades &amp; talhões</h3>
-            <p>Organize áreas, culturas e limites geográficos informados pela sua equipe.</p>
-            <div class="home-module-metrics">
-                <span><strong>@Model.PropertyCount</strong> propriedades</span>
-                <span><strong>@Model.FieldCount</strong> talhões</span>
-            </div>
-            <div class="home-module-links">
-                <a asp-controller="Properties" asp-action="Index">Propriedades <span aria-hidden="true">→</span></a>
-                <a asp-controller="Fields" asp-action="Index">Talhões <span aria-hidden="true">→</span></a>
-            </div>
-        </article>
-        <article class="home-module-card">
-            <div class="home-module-top">
-                <span class="home-module-icon home-module-icon-equipment" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="3" /><circle cx="18" cy="18" r="2" /><path d="M4 17H2v-5h8l3 4h3l2-7h3l1 9M6 12l1-5h6l3 9" /></svg>
-                </span>
-                <span class="home-module-tag">FROTA</span>
-            </div>
-            <h3>Máquinas &amp; implementos</h3>
-            <p>Acompanhe disponibilidade, associações e histórico de manutenção.</p>
-            <div class="home-module-metrics">
-                <span><strong>@Model.TractorCount</strong> tratores</span>
-                <span><strong>@Model.ImplementCount</strong> implementos</span>
-            </div>
-            <div class="home-module-links">
-                <a asp-controller="Tractors" asp-action="Index">Tratores <span aria-hidden="true">→</span></a>
-                <a asp-controller="Implements" asp-action="Index">Implementos <span aria-hidden="true">→</span></a>
-                <a asp-controller="EquipmentMaintenances" asp-action="Index">Manutenções <span aria-hidden="true">→</span></a>
-            </div>
-        </article>
-        <article class="home-module-card">
-            <div class="home-module-top">
-                <span class="home-module-icon home-module-icon-stock" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10" /></svg>
-                </span>
-                <span class="home-module-tag">INSUMOS</span>
-            </div>
-            <h3>Produtos &amp; estoque</h3>
-            <p>Consulte lotes, níveis mínimos e prazos de validade cadastrados.</p>
-            <div class="home-module-metrics">
-                <span><strong>@Model.AgriculturalProductCount</strong> produtos</span>
-                <span><strong>@Model.LowStockLotCount</strong> lotes abaixo do mínimo</span>
-            </div>
-            <div class="home-module-links">
-                <a asp-controller="AgriculturalProducts" asp-action="Index">Produtos <span aria-hidden="true">→</span></a>
-                <a asp-controller="Inventory" asp-action="Index">Estoque <span aria-hidden="true">→</span></a>
-            </div>
-        </article>
-    </section>
-
-    <section class="home-activity-grid">
-        <article class="home-activity-card">
-            <div class="home-activity-heading">
-                <div>
-                    <span class="properties-eyebrow">ACOMPANHAMENTO</span>
-                    <h2>Alertas recentes</h2>
-                </div>
-                <a asp-controller="FieldAlerts" asp-action="Index">Ver todos <span aria-hidden="true">→</span></a>
-            </div>
-            @if (Model.RecentFieldAlerts.Count == 0)
-            {
-                <div class="home-empty-activity">
-                    <span aria-hidden="true">✓</span>
-                    <p>Nenhuma observação de talhão registrada.</p>
-                    <a asp-controller="FieldAlerts" asp-action="Create">Registrar alerta manual</a>
-                </div>
-            }
-            else
-            {
-                <ul class="home-activity-list">
-                    @foreach (var alert in Model.RecentFieldAlerts)
-                    {
-                        <li>
-                            <span class="home-activity-mark home-activity-alert" aria-hidden="true">!</span>
-                            <span class="home-activity-copy">
-                                <a asp-controller="FieldAlerts" asp-action="Details" asp-route-id="@alert.Id">@alert.Title</a>
-                                <small>@alert.PropertyName · @alert.FieldName</small>
-                            </span>
-                            <span class="home-activity-status">@alert.StatusLabel</span>
-                        </li>
-                    }
-                </ul>
-            }
-            <p class="home-data-note">Alertas informados manualmente; sem detecção automática.</p>
-        </article>
-
-        <article class="home-activity-card">
-            <div class="home-activity-heading">
-                <div>
-                    <span class="properties-eyebrow">REGISTROS CONFIRMADOS</span>
-                    <h2>Operações recentes</h2>
-                </div>
-                <a asp-controller="AgriculturalOperations" asp-action="Index">Ver todas <span aria-hidden="true">→</span></a>
-            </div>
-            @if (Model.RecentOperations.Count == 0)
-            {
-                <div class="home-empty-activity">
-                    <span aria-hidden="true">⌁</span>
-                    <p>Nenhuma aplicação confirmada até agora.</p>
-                    <a asp-controller="AgriculturalOperations" asp-action="Create">Registrar operação</a>
-                </div>
-            }
-            else
-            {
-                <ul class="home-activity-list">
-                    @foreach (var operation in Model.RecentOperations)
-                    {
-                        <li>
-                            <span class="home-activity-mark home-activity-operation" aria-hidden="true">→</span>
-                            <span class="home-activity-copy">
-                                <a asp-controller="AgriculturalOperations" asp-action="Details" asp-route-id="@operation.Id">@operation.ProductName · @operation.FieldName</a>
-                                <small>@operation.PropertyName · @operation.OperationDate.ToString("dd/MM/yyyy")</small>
-                            </span>
-                            <span class="home-activity-status">@operation.AreaTreatedHectares.ToString("N2") ha</span>
-                        </li>
-                    }
-                </ul>
-            }
-        </article>
-    </section>
-
-    @if (Model.FieldsByCrop.Count > 0 || Model.OperationsByProperty.Count > 0)
-    {
-        <section class="home-breakdown-grid">
-            @if (Model.FieldsByCrop.Count > 0)
-            {
-                <article class="home-activity-card">
-                    <div class="home-activity-heading">
-                        <div>
-                            <span class="properties-eyebrow">PRODUÇÃO</span>
-                            <h2>Talhões por cultura</h2>
-                        </div>
+            <p>Propriedades, operações e alertas em um só lugar. Acompanhe sua rotina rural com dados da sua própria
+                fazenda.</p>
+                <div class="home-hero-actions">
+                    <a class="home-button home-button-lime" asp-controller="Properties" asp-action="Create">
+                        Adicionar propriedade
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="home-button home-button-glass" asp-controller="Maps" asp-action="Index">Abrir mapa
+                        agrícola</a>
                     </div>
-                    <ul class="home-breakdown-list">
-                        @foreach (var crop in Model.FieldsByCrop)
-                        {
-                            <li><span>@crop.CropType</span><strong>@crop.Count</strong></li>
-                        }
-                    </ul>
-                </article>
-            }
-            @if (Model.OperationsByProperty.Count > 0)
-            {
-                <article class="home-activity-card">
-                    <div class="home-activity-heading">
-                        <div>
-                            <span class="properties-eyebrow">POR PROPRIEDADE</span>
-                            <h2>Resumo operacional</h2>
-                        </div>
+                </div>
+                <div class="home-hero-overview" aria-label="Resumo de vigilância">
+                    <div class="home-overview-top">
+                        <span class="home-overview-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z" />
+                                <path d="m8.5 12 2.2 2.2 4.8-5" />
+                            </svg>
+                        </span>
+                        <span>VISÃO DA OPERAÇÃO</span>
+                        <span class="home-live-pill"><i></i> Atualizado</span>
                     </div>
-                    <ul class="home-breakdown-list">
-                        @foreach (var property in Model.OperationsByProperty)
-                        {
-                            <li>
-                                <span>@property.PropertyName</span>
-                                <strong>@property.ConfirmedOperationCount ops. · @property.TreatedAreaHectares.ToString("N2") ha</strong>
-                            </li>
-                        }
-                    </ul>
-                </article>
-            }
-        </section>
-    }
+                    <div class="home-overview-alert">
+                        <span class="home-overview-alert-mark" aria-hidden="true">!</span>
+                        <div>
+                            <small>ALERTAS ABERTOS</small>
+                            <strong>@Model.OpenFieldAlertCount</strong>
+                        </div>
+                        <a asp-controller="FieldAlerts" asp-action="Index" aria-label="Abrir alertas">→</a>
+                    </div>
+                    <div class="home-overview-divider"></div>
+                    <div class="home-overview-drone">
+                        <span class="home-drone-glyph" aria-hidden="true">
+                            <svg viewBox="0 0 32 32">
+                                <path d="m16 16-7-7M16 16l7-7M16 16l-7 7M16 16l7 7M10 9H4M28 9h-6M10 23H4M28 23h-6" />
+                                <circle cx="16" cy="16" r="3" />
+                            </svg>
+                        </span>
+                        <span><strong>@Model.AvailableDroneCount</strong><small>drone(s) disponível(is)</small></span>
+                        <a asp-controller="Drones" asp-action="Index">Frota <span aria-hidden="true">→</span></a>
+                    </div>
+                    <p class="home-overview-note">Alertas registrados manualmente · sem controle automático de voo</p>
+                </div>
+                <div class="home-hero-grid-pattern" aria-hidden="true"></div>
+            </section>
 
-    <section class="home-inventory-footnote">
-        <span class="home-inventory-dot" aria-hidden="true"></span>
-        <span>
-            @Model.StockLotsWithBalanceCount lotes com saldo ·
-            @Model.NearExpiryStockLotCount lotes vencendo em até 30 dias.
-            Quantidades de unidades diferentes não são somadas.
-        </span>
-        <a asp-controller="Inventory" asp-action="Index">Abrir estoque <span aria-hidden="true">→</span></a>
-    </section>
-</div>
+            <section class="home-operational-strip" aria-label="Situação operacional da fazenda">
+                <article class="home-weather-card">
+                    <div class="home-weather-main">
+                        <span class="home-weather-icon">☀</span>
+                        <div><small>CLIMA NA FAZENDA</small><strong>29°C</strong></div>
+                    </div>
+                    <div class="home-weather-details">
+                        <span><b>Umidade</b>64%</span>
+                        <span><b>Vento</b>12 km/h</span>
+                        <span><b>Precipitação</b>0 mm</span>
+                        <span><b>Condição</b>Favorável</span>
+                    </div>
+                </article>
+                <article class="home-status-card">
+                    <small>SAFRA EM ANDAMENTO</small>
+                    <strong>Safra 2026/2027</strong>
+                    <div class="home-progress"><span style="width:68%"></span></div>
+                    <div class="home-status-meta"><span>68% concluída</span><b>372 dias úteis</b></div>
+                </article>
+                <article class="home-status-card home-status-alert">
+                    <small>ATENÇÃO OPERACIONAL</small>
+                    <strong>@Model.OpenFieldAlertCount alertas abertos</strong>
+                    <p>@Model.AssignedFieldAlertCount vistoria(s) atribuída(s) à equipe.</p>
+                    <a asp-controller="FieldAlerts" asp-action="Index">Ver ocorrências →</a>
+                </article>
+            </section>
+
+            <section class="home-kpi-grid" aria-label="Indicadores da propriedade">
+                <article class="home-kpi-card">
+                    <span class="home-kpi-icon home-kpi-icon-green" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M8 9h.01M16 9h.01" />
+                        </svg>
+                    </span>
+                    <span class="home-kpi-label">Propriedades</span>
+                    <strong>@Model.PropertyCount</strong>
+                    <a asp-controller="Properties" asp-action="Index">Gerenciar propriedades <span
+                        aria-hidden="true">→</span></a>
+                    </article>
+                    <article class="home-kpi-card">
+                        <span class="home-kpi-icon home-kpi-icon-lime" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="m4 5 6-2 5 3 5-2v15l-5 2-5-3-6 2zM10 3v15M15 6v15" />
+                            </svg>
+                        </span>
+                        <span class="home-kpi-label">Talhões mapeados</span>
+                        <strong>@Model.FieldCount</strong>
+                        <a asp-controller="Fields" asp-action="Index">@Model.TotalFieldAreaHectares.ToString("N2") ha cadastrados
+                            <span aria-hidden="true">→</span></a>
+                        </article>
+                        <article class="home-kpi-card">
+                            <span class="home-kpi-icon home-kpi-icon-blue" aria-hidden="true">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7" />
+                                </svg>
+                            </span>
+                            <span class="home-kpi-label">Operações confirmadas</span>
+                            <strong>@Model.ConfirmedAgriculturalOperationCount</strong>
+                            <a asp-controller="AgriculturalOperations" asp-action="Index">@Model.TreatedAreaHectares.ToString("N2") ha
+                                tratados <span aria-hidden="true">→</span></a>
+                            </article>
+                            <article class="home-kpi-card">
+                                <span class="home-kpi-icon home-kpi-icon-amber" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12 3v18M4 7h16M6 7l-3 6h6L6 7ZM18 7l-3 6h6l-3-6ZM8 21h8" />
+                                    </svg>
+                                </span>
+                                <span class="home-kpi-label">Equipamentos ativos</span>
+                                <strong>@Model.ActiveEquipmentCount</strong>
+                                <a asp-controller="Tractors" asp-action="Index">@Model.EquipmentUnderMaintenanceCount em manutenção <span
+                                    aria-hidden="true">→</span></a>
+                                </article>
+                            </section>
+
+                            <section class="home-section-heading">
+                                <div>
+                                    <span class="properties-eyebrow">ACESSO RÁPIDO</span>
+                                    <h2>Seus módulos de gestão</h2>
+                                </div>
+                                <span class="home-section-caption">Visão consolidada da sua operação</span>
+                            </section>
+
+                            <section class="home-module-grid" aria-label="Módulos de gestão">
+                                <article class="home-module-card home-module-drone">
+                                    <div class="home-module-top">
+                                        <span class="home-module-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 32 32">
+                                                <path d="m16 16-7-7M16 16l7-7M16 16l-7 7M16 16l7 7M10 9H4M28 9h-6M10 23H4M28 23h-6" />
+                                                <circle cx="16" cy="16" r="3" />
+                                            </svg>
+                                        </span>
+                                        <span class="home-module-tag">CAMPO</span>
+                                    </div>
+                                    <h3>Drones &amp; vistorias</h3>
+                                    <p>Organize a frota e encaminhe observações registradas em talhões para uma vistoria manual.</p>
+                                    <div class="home-module-metrics">
+                                        <span><strong>@Model.DroneCount</strong> cadastrados</span>
+                                        <span><strong>@Model.OpenFieldAlertCount</strong> alertas abertos</span>
+                                    </div>
+                                    <div class="home-module-links">
+                                        <a asp-controller="Drones" asp-action="Index">Frota de drones <span aria-hidden="true">→</span></a>
+                                        <a asp-controller="FieldAlerts" asp-action="Index">Central de alertas <span
+                                            aria-hidden="true">→</span></a>
+                                        </div>
+                                    </article>
+                                    <article class="home-module-card">
+                                        <div class="home-module-top">
+                                            <span class="home-module-icon home-module-icon-field" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24">
+                                                    <path d="m4 5 6-2 5 3 5-2v15l-5 2-5-3-6 2zM10 3v15M15 6v15" />
+                                                </svg>
+                                            </span>
+                                            <span class="home-module-tag">PRODUÇÃO</span>
+                                        </div>
+                                        <h3>Propriedades &amp; talhões</h3>
+                                        <p>Organize áreas, culturas e limites geográficos informados pela sua equipe.</p>
+                                        <div class="home-module-metrics">
+                                            <span><strong>@Model.PropertyCount</strong> propriedades</span>
+                                            <span><strong>@Model.FieldCount</strong> talhões</span>
+                                        </div>
+                                        <div class="home-module-links">
+                                            <a asp-controller="Properties" asp-action="Index">Propriedades <span aria-hidden="true">→</span></a>
+                                            <a asp-controller="Fields" asp-action="Index">Talhões <span aria-hidden="true">→</span></a>
+                                        </div>
+                                    </article>
+                                    <article class="home-module-card">
+                                        <div class="home-module-top">
+                                            <span class="home-module-icon home-module-icon-equipment" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24">
+                                                    <circle cx="7" cy="17" r="3" />
+                                                    <circle cx="18" cy="18" r="2" />
+                                                    <path d="M4 17H2v-5h8l3 4h3l2-7h3l1 9M6 12l1-5h6l3 9" />
+                                                </svg>
+                                            </span>
+                                            <span class="home-module-tag">FROTA</span>
+                                        </div>
+                                        <h3>Máquinas &amp; implementos</h3>
+                                        <p>Acompanhe disponibilidade, associações e histórico de manutenção.</p>
+                                        <div class="home-module-metrics">
+                                            <span><strong>@Model.TractorCount</strong> tratores</span>
+                                            <span><strong>@Model.ImplementCount</strong> implementos</span>
+                                        </div>
+                                        <div class="home-module-links">
+                                            <a asp-controller="Tractors" asp-action="Index">Tratores <span aria-hidden="true">→</span></a>
+                                            <a asp-controller="Implements" asp-action="Index">Implementos <span aria-hidden="true">→</span></a>
+                                            <a asp-controller="EquipmentMaintenances" asp-action="Index">Manutenções <span
+                                                aria-hidden="true">→</span></a>
+                                            </div>
+                                        </article>
+                                        <article class="home-module-card">
+                                            <div class="home-module-top">
+                                                <span class="home-module-icon home-module-icon-stock" aria-hidden="true">
+                                                    <svg viewBox="0 0 24 24">
+                                                        <path d="m3 7 9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10" />
+                                                    </svg>
+                                                </span>
+                                                <span class="home-module-tag">INSUMOS</span>
+                                            </div>
+                                            <h3>Produtos &amp; estoque</h3>
+                                            <p>Consulte lotes, níveis mínimos e prazos de validade cadastrados.</p>
+                                            <div class="home-module-metrics">
+                                                <span><strong>@Model.AgriculturalProductCount</strong> produtos</span>
+                                                <span><strong>@Model.LowStockLotCount</strong> lotes abaixo do mínimo</span>
+                                            </div>
+                                            <div class="home-module-links">
+                                                <a asp-controller="AgriculturalProducts" asp-action="Index">Produtos <span
+                                                    aria-hidden="true">→</span></a>
+                                                    <a asp-controller="Inventory" asp-action="Index">Estoque <span aria-hidden="true">→</span></a>
+                                                </div>
+                                            </article>
+                                        </section>
+
+                                        <section class="home-activity-grid">
+                                            <article class="home-activity-card">
+                                                <div class="home-activity-heading">
+                                                    <div>
+                                                        <span class="properties-eyebrow">ACOMPANHAMENTO</span>
+                                                        <h2>Alertas recentes</h2>
+                                                    </div>
+                                                    <a asp-controller="FieldAlerts" asp-action="Index">Ver todos <span aria-hidden="true">→</span></a>
+                                                </div>
+                                                @if (Model.RecentFieldAlerts.Count == 0)
+                                                {
+                                                    <div class="home-empty-activity">
+                                                        <span aria-hidden="true">✓</span>
+                                                        <p>Nenhuma observação de talhão registrada.</p>
+                                                        <a asp-controller="FieldAlerts" asp-action="Create">Registrar alerta manual</a>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <ul class="home-activity-list">
+                                                        @foreach (var alert in Model.RecentFieldAlerts)
+                                                        {
+                                                            <li>
+                                                                <span class="home-activity-mark home-activity-alert" aria-hidden="true">!</span>
+                                                                <span class="home-activity-copy">
+                                                                    <a asp-controller="FieldAlerts" asp-action="Details" asp-route-id="@alert.Id">@alert.Title</a>
+                                                                    <small>@alert.PropertyName · @alert.FieldName</small>
+                                                                </span>
+                                                                <span class="home-activity-status">@alert.StatusLabel</span>
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                                <p class="home-data-note">Alertas informados manualmente; sem detecção automática.</p>
+                                            </article>
+
+                                            <article class="home-activity-card">
+                                                <div class="home-activity-heading">
+                                                    <div>
+                                                        <span class="properties-eyebrow">REGISTROS CONFIRMADOS</span>
+                                                        <h2>Operações recentes</h2>
+                                                    </div>
+                                                    <a asp-controller="AgriculturalOperations" asp-action="Index">Ver todas <span
+                                                        aria-hidden="true">→</span></a>
+                                                    </div>
+                                                    @if (Model.RecentOperations.Count == 0)
+                                                    {
+                                                        <div class="home-empty-activity">
+                                                            <span aria-hidden="true">⌁</span>
+                                                            <p>Nenhuma aplicação confirmada até agora.</p>
+                                                            <a asp-controller="AgriculturalOperations" asp-action="Create">Registrar operação</a>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <ul class="home-activity-list">
+                                                            @foreach (var operation in Model.RecentOperations)
+                                                            {
+                                                                <li>
+                                                                    <span class="home-activity-mark home-activity-operation" aria-hidden="true">→</span>
+                                                                    <span class="home-activity-copy">
+                                                                        <a asp-controller="AgriculturalOperations" asp-action="Details"
+                                                                           asp-route-id="@operation.Id">@operation.ProductName · @operation.FieldName</a>
+                                                                        <small>@operation.PropertyName · @operation.OperationDate.ToString("dd/MM/yyyy")</small>
+                                                                    </span>
+                                                                    <span class="home-activity-status">@operation.AreaTreatedHectares.ToString("N2") ha</span>
+                                                                </li>
+                                                            }
+                                                        </ul>
+                                                    }
+                                                </article>
+                                            </section>
+
+                                            @if (Model.FieldsByCrop.Count > 0 || Model.OperationsByProperty.Count > 0)
+                                            {
+                                                <section class="home-breakdown-grid">
+                                                    @if (Model.FieldsByCrop.Count > 0)
+                                                    {
+                                                        <article class="home-activity-card">
+                                                            <div class="home-activity-heading">
+                                                                <div>
+                                                                    <span class="properties-eyebrow">PRODUÇÃO</span>
+                                                                    <h2>Talhões por cultura</h2>
+                                                                </div>
+                                                            </div>
+                                                            <ul class="home-breakdown-list">
+                                                                @foreach (var crop in Model.FieldsByCrop)
+                                                                {
+                                                                    <li><span>@crop.CropType</span><strong>@crop.Count</strong></li>
+                                                                }
+                                                            </ul>
+                                                        </article>
+                                                    }
+                                                    @if (Model.OperationsByProperty.Count > 0)
+                                                    {
+                                                        <article class="home-activity-card">
+                                                            <div class="home-activity-heading">
+                                                                <div>
+                                                                    <span class="properties-eyebrow">POR PROPRIEDADE</span>
+                                                                    <h2>Resumo operacional</h2>
+                                                                </div>
+                                                            </div>
+                                                            <ul class="home-breakdown-list">
+                                                                @foreach (var property in Model.OperationsByProperty)
+                                                                {
+                                                                    <li>
+                                                                        <span>@property.PropertyName</span>
+                                                                        <strong>@property.ConfirmedOperationCount ops. · @property.TreatedAreaHectares.ToString("N2")
+                                                                            ha</strong>
+                                                                        </li>
+                                                                    }
+                                                                </ul>
+                                                            </article>
+                                                        }
+                                                    </section>
+                                                }
+
+                                                <section class="home-insight-grid">
+                                                    <article class="home-activity-card home-schedule-card">
+                                                        <div class="home-activity-heading">
+                                                            <div><span class="properties-eyebrow">AGENDA DE CAMPO</span>
+                                                                <h2>Próximas prioridades</h2>
+                                                            </div>
+                                                            <a asp-controller="FieldAlerts" asp-action="Create">Novo registro →</a>
+                                                        </div>
+                                                        <div class="home-schedule-list">
+                                                            <div><span class="home-schedule-date">HOJE</span><strong>Revisar alertas de
+                                                                talhões</strong><small>@Model.OpenFieldAlertCount ocorrência(s) aguardando análise</small></div>
+                                                                <div><span class="home-schedule-date">48H</span><strong>Planejar vistoria com
+                                                                    drone</strong><small>@Model.AvailableDroneCount equipamento(s) disponível(is)</small></div>
+                                                                    <div><span class="home-schedule-date">7 DIAS</span><strong>Conferir estoque
+                                                                        mínimo</strong><small>@Model.LowStockLotCount lote(s) abaixo do mínimo</small></div>
+                                                                        <div><span class="home-schedule-date">30 DIAS</span><strong>Antecipar lotes próximos do
+                                                                            vencimento</strong><small>@Model.NearExpiryStockLotCount lote(s) no prazo informado</small>
+                                                                        </div>
+                                                                    </div>
+                                                                </article>
+
+                                                                <article class="home-activity-card home-productivity-card">
+                                                                    <div class="home-activity-heading">
+                                                                        <div><span class="properties-eyebrow">INDICADORES OPERACIONAIS</span>
+                                                                            <h2>Eficiência da fazenda</h2>
+                                                                        </div>
+                                                                        <a asp-controller="Reports" asp-action="Operations">Relatórios →</a>
+                                                                    </div>
+                                                                    <div class="home-productivity-grid">
+                                                                        <div><span>Área operacional</span><strong>@Model.TotalFieldAreaHectares.ToString("N0")
+                                                                            ha</strong><small>@Model.FieldCount talhões cadastrados</small></div>
+                                                                            <div><span>Área tratada</span><strong>@Model.TreatedAreaHectares.ToString("N0")
+                                                                                ha</strong><small>@Model.ConfirmedAgriculturalOperationCount operações confirmadas</small></div>
+                                                                                <div><span>Frota
+                                                                                    ativa</span><strong>@Model.ActiveEquipmentCount</strong><small>@Model.EquipmentUnderMaintenanceCount
+                                                                                    em manutenção</small></div>
+                                                                                    <div><span>Estoque disponível</span><strong>@Model.StockLotsWithBalanceCount
+                                                                                        lotes</strong><small>@Model.AgriculturalProductCount produtos cadastrados</small></div>
+                                                                                    </div>
+                                                                                </article>
+                                                                            </section>
+
+                                                                            <section class="home-inventory-footnote">
+                                                                                <span class="home-inventory-dot" aria-hidden="true"></span>
+                                                                                <span>
+                                                                                    @Model.StockLotsWithBalanceCount lotes com saldo ·
+                                                                                    @Model.NearExpiryStockLotCount lotes vencendo em até 30 dias.
+                                                                                    Quantidades de unidades diferentes não são somadas.
+                                                                                </span>
+                                                                                <a asp-controller="Inventory" asp-action="Index">Abrir estoque <span aria-hidden="true">→</span></a>
+                                                                            </section>
+                                                                        </div>

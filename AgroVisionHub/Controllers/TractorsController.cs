@@ -187,11 +187,10 @@ public sealed class TractorsController(
             return NotFound();
         }
 
-        model.Assignments = await dbContext.TractorImplementAssignments
+        model.Assignments = (await dbContext.TractorImplementAssignments
             .AsNoTracking()
             .Where(assignment => assignment.TractorId == id
                 && assignment.Property.OwnerUserId == ownerUserId)
-            .OrderByDescending(assignment => assignment.StartedAt)
             .Select(assignment => new EquipmentAssignmentHistoryViewModel
             {
                 Id = assignment.Id,
@@ -201,7 +200,9 @@ public sealed class TractorsController(
                 EndedAt = assignment.EndedAt,
                 Notes = assignment.Notes
             })
-            .ToListAsync();
+            .ToListAsync())
+            .OrderByDescending(assignment => assignment.StartedAt)
+            .ToList();
 
         model.Maintenances = await dbContext.EquipmentMaintenances
             .AsNoTracking()

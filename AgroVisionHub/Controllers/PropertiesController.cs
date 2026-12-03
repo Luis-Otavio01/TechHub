@@ -37,8 +37,7 @@ public sealed class PropertiesController(
                 property.Name.Contains(search) || property.City.Contains(search));
         }
 
-        model.Properties = await query
-            .OrderByDescending(property => property.CreatedAt)
+        model.Properties = (await query
             .Select(property => new PropertyListItemViewModel
             {
                 Id = property.Id,
@@ -48,7 +47,9 @@ public sealed class PropertiesController(
                 TotalAreaHectares = property.TotalAreaHectares,
                 CreatedAt = property.CreatedAt
             })
-            .ToListAsync();
+            .ToListAsync())
+            .OrderByDescending(property => property.CreatedAt)
+            .ToList();
 
         return View(model);
     }

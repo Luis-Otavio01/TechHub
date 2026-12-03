@@ -107,15 +107,20 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 table.HasCheckConstraint(
                     "CK_Fields_HarvestAfterPlanting",
                     "[ExpectedHarvestDate] IS NULL OR [PlantingDate] IS NULL OR [ExpectedHarvestDate] >= [PlantingDate]");
-                table.HasCheckConstraint(
-                    "CK_Fields_BoundaryCoordinates_GeoJson",
-                    "[BoundaryCoordinates] IS NULL OR ISJSON([BoundaryCoordinates]) = 1");
+
+                if (!Database.IsSqlite())
+                {
+                    table.HasCheckConstraint(
+                        "CK_Fields_BoundaryCoordinates_GeoJson",
+                        "[BoundaryCoordinates] IS NULL OR ISJSON([BoundaryCoordinates]) = 1");
+                }
             });
 
             entity.Property(field => field.AreaHectares).HasPrecision(18, 2);
             entity.Property(field => field.Latitude).HasPrecision(9, 6);
             entity.Property(field => field.Longitude).HasPrecision(9, 6);
-            entity.Property(field => field.BoundaryCoordinates).HasColumnType("nvarchar(max)");
+            entity.Property(field => field.BoundaryCoordinates)
+                .HasColumnType(Database.IsSqlite() ? "TEXT" : "nvarchar(max)");
             entity.HasAlternateKey(field => new { field.Id, field.PropertyId })
                 .HasName("AK_Fields_Id_PropertyId");
             entity.HasIndex(field => new { field.PropertyId, field.Code }).IsUnique();
@@ -274,14 +279,21 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
             entity.Property(lot => lot.AvailableQuantity).HasPrecision(18, 3);
             entity.Property(lot => lot.MinimumQuantity).HasPrecision(18, 3);
-            entity.Property(lot => lot.RowVersion).IsRowVersion();
+            if (!Database.IsSqlite())
+            {
+                entity.Property(lot => lot.RowVersion).IsRowVersion();
+            }
+            else
+            {
+                entity.Property(lot => lot.RowVersion).ValueGeneratedNever();
+            }
             entity.HasAlternateKey(lot => new
-                {
-                    lot.Id,
-                    lot.ProductId,
-                    lot.PropertyId,
-                    lot.OwnerUserId
-                })
+            {
+                lot.Id,
+                lot.ProductId,
+                lot.PropertyId,
+                lot.OwnerUserId
+            })
                 .HasName("AK_StockLots_Id_ProductId_PropertyId_OwnerUserId");
             entity.HasIndex(lot => new { lot.PropertyId, lot.ProductId, lot.LotNumber })
                 .IsUnique();
@@ -319,7 +331,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.Property(operation => operation.QuantityUsed).HasPrecision(18, 3);
             entity.Property(operation => operation.AreaTreatedHectares).HasPrecision(18, 3);
             entity.Property(operation => operation.DosePerHectare).HasPrecision(18, 3);
-            entity.Property(operation => operation.RowVersion).IsRowVersion();
+            if (!Database.IsSqlite())
+            {
+                entity.Property(operation => operation.RowVersion).IsRowVersion();
+            }
+            else
+            {
+                entity.Property(operation => operation.RowVersion).ValueGeneratedNever();
+            }
             entity.HasAlternateKey(operation => new { operation.Id, operation.OwnerUserId })
                 .HasName("AK_AgriculturalOperations_Id_OwnerUserId");
             entity.HasIndex(operation => new { operation.OwnerUserId, operation.OperationDate });
@@ -342,19 +361,19 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasOne(operation => operation.StockLot)
                 .WithMany(lot => lot.Operations)
                 .HasForeignKey(operation => new
-                    {
-                        operation.StockLotId,
-                        operation.ProductId,
-                        operation.PropertyId,
-                        operation.OwnerUserId
-                    })
+                {
+                    operation.StockLotId,
+                    operation.ProductId,
+                    operation.PropertyId,
+                    operation.OwnerUserId
+                })
                 .HasPrincipalKey(lot => new
-                    {
-                        lot.Id,
-                        lot.ProductId,
-                        lot.PropertyId,
-                        lot.OwnerUserId
-                    })
+                {
+                    lot.Id,
+                    lot.ProductId,
+                    lot.PropertyId,
+                    lot.OwnerUserId
+                })
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(operation => operation.Tractor)
                 .WithMany(tractor => tractor.AgriculturalOperations)
@@ -389,19 +408,19 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasOne(movement => movement.StockLot)
                 .WithMany(lot => lot.Movements)
                 .HasForeignKey(movement => new
-                    {
-                        movement.StockLotId,
-                        movement.ProductId,
-                        movement.PropertyId,
-                        movement.OwnerUserId
-                    })
+                {
+                    movement.StockLotId,
+                    movement.ProductId,
+                    movement.PropertyId,
+                    movement.OwnerUserId
+                })
                 .HasPrincipalKey(lot => new
-                    {
-                        lot.Id,
-                        lot.ProductId,
-                        lot.PropertyId,
-                        lot.OwnerUserId
-                    })
+                {
+                    lot.Id,
+                    lot.ProductId,
+                    lot.PropertyId,
+                    lot.OwnerUserId
+                })
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(movement => movement.Operation)
                 .WithOne(operation => operation.StockMovement)
@@ -422,11 +441,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             });
 
             entity.HasAlternateKey(drone => new
-                {
-                    drone.Id,
-                    drone.PropertyId,
-                    drone.OwnerUserId
-                })
+            {
+                drone.Id,
+                drone.PropertyId,
+                drone.OwnerUserId
+            })
                 .HasName("AK_Drones_Id_PropertyId_OwnerUserId");
             entity.HasIndex(drone => new { drone.PropertyId, drone.SerialNumber })
                 .IsUnique()
@@ -453,13 +472,20 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                     "([Status] IN (1, 2) AND [ResolvedAt] IS NULL) OR ([Status] = 3 AND [ResolvedAt] IS NOT NULL)");
             });
 
-            entity.Property(alert => alert.RowVersion).IsRowVersion();
+            if (!Database.IsSqlite())
+            {
+                entity.Property(alert => alert.RowVersion).IsRowVersion();
+            }
+            else
+            {
+                entity.Property(alert => alert.RowVersion).ValueGeneratedNever();
+            }
             entity.HasAlternateKey(alert => new
-                {
-                    alert.Id,
-                    alert.PropertyId,
-                    alert.OwnerUserId
-                })
+            {
+                alert.Id,
+                alert.PropertyId,
+                alert.OwnerUserId
+            })
                 .HasName("AK_FieldAlerts_Id_PropertyId_OwnerUserId");
             entity.HasIndex(alert => new { alert.OwnerUserId, alert.Status, alert.ReportedAt });
             entity.HasOne(alert => alert.Property)
@@ -486,11 +512,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasIndex(assignment => assignment.FieldAlertId)
                 .IsUnique();
             entity.HasIndex(assignment => new
-                {
-                    assignment.DroneId,
-                    assignment.PropertyId,
-                    assignment.OwnerUserId
-                })
+            {
+                assignment.DroneId,
+                assignment.PropertyId,
+                assignment.OwnerUserId
+            })
                 .IsUnique()
                 .HasFilter("[CompletedAt] IS NULL")
                 .HasDatabaseName("IX_DroneAlertAssignments_ActiveDrone");
@@ -502,32 +528,32 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.HasOne(assignment => assignment.FieldAlert)
                 .WithMany(alert => alert.DroneAssignments)
                 .HasForeignKey(assignment => new
-                    {
-                        assignment.FieldAlertId,
-                        assignment.PropertyId,
-                        assignment.OwnerUserId
-                    })
+                {
+                    assignment.FieldAlertId,
+                    assignment.PropertyId,
+                    assignment.OwnerUserId
+                })
                 .HasPrincipalKey(alert => new
-                    {
-                        alert.Id,
-                        alert.PropertyId,
-                        alert.OwnerUserId
-                    })
+                {
+                    alert.Id,
+                    alert.PropertyId,
+                    alert.OwnerUserId
+                })
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(assignment => assignment.Drone)
                 .WithMany(drone => drone.AlertAssignments)
                 .HasForeignKey(assignment => new
-                    {
-                        assignment.DroneId,
-                        assignment.PropertyId,
-                        assignment.OwnerUserId
-                    })
+                {
+                    assignment.DroneId,
+                    assignment.PropertyId,
+                    assignment.OwnerUserId
+                })
                 .HasPrincipalKey(drone => new
-                    {
-                        drone.Id,
-                        drone.PropertyId,
-                        drone.OwnerUserId
-                    })
+                {
+                    drone.Id,
+                    drone.PropertyId,
+                    drone.OwnerUserId
+                })
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
