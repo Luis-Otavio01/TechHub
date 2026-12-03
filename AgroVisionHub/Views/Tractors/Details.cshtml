@@ -1,0 +1,95 @@
+@model TractorDetailsViewModel
+@{
+    ViewData["Title"] = "Detalhes do trator";
+}
+
+<div class="property-details-page">
+    <a asp-action="Index" class="property-back-link">&larr; Tratores</a>
+    <section class="property-details-header">
+        <div>
+            <span class="properties-eyebrow">TRATOR · @Html.DisplayFor(_ => Model.Status)</span>
+            <h1>@Model.Name</h1>
+            <p>@Model.PropertyName</p>
+        </div>
+        <div class="property-details-actions">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn property-primary-button">Editar</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn property-danger-button">Excluir</a>
+        </div>
+    </section>
+
+    @if (TempData["TractorStatusMessage"] is string statusMessage)
+    {
+        <div class="alert alert-success" role="status">@statusMessage</div>
+    }
+
+    <section class="property-details-card">
+        <h2>Dados do trator</h2>
+        <dl class="property-details-grid">
+            <div><dt>Propriedade</dt><dd>@Model.PropertyName</dd></div>
+            <div><dt>Fabricante</dt><dd>@(Model.Manufacturer ?? "Não informado")</dd></div>
+            <div><dt>Modelo</dt><dd>@(Model.Model ?? "Não informado")</dd></div>
+            <div><dt>Ano de fabricação</dt><dd>@Model.ManufacturingYear</dd></div>
+            <div><dt>Número de série</dt><dd>@(Model.SerialNumber ?? "Não informado")</dd></div>
+            <div><dt>Horímetro atual</dt><dd>@Model.CurrentHourMeter.ToString("N1") h</dd></div>
+            <div><dt>Cadastrado em</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
+            <div><dt>Atualizado em</dt><dd>@(Model.UpdatedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "Ainda não atualizado")</dd></div>
+            <div class="field-description"><dt>Observações</dt><dd>@(Model.Notes ?? "Nenhuma")</dd></div>
+        </dl>
+    </section>
+
+    <section class="equipment-history-card">
+        <div class="equipment-section-heading">
+            <h2>Implementos associados</h2>
+            <a class="btn property-secondary-button" asp-controller="EquipmentAssignments" asp-action="Create" asp-route-tractorId="@Model.Id">Associar implemento</a>
+        </div>
+        @if (Model.Assignments.Count == 0)
+        {
+            <p class="equipment-empty-note">Ainda não há associações registradas.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table equipment-table">
+                    <thead><tr><th>Implemento</th><th>Início</th><th>Término</th><th>Histórico</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var assignment in Model.Assignments)
+                    {
+                        <tr>
+                            <td><a asp-controller="Implements" asp-action="Details" asp-route-id="@assignment.OtherEquipmentId">@assignment.OtherEquipmentName</a></td>
+                            <td>@assignment.StartedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@(assignment.EndedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "Ativa")</td>
+                            <td>@(assignment.Notes ?? "—")</td>
+                            <td>
+                                @if (!assignment.EndedAt.HasValue)
+                                {
+                                    <form asp-controller="EquipmentAssignments" asp-action="End" asp-route-id="@assignment.Id" method="post">
+                                        <button class="btn property-card-secondary" type="submit">Encerrar</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="equipment-history-card">
+        <div class="equipment-section-heading">
+            <h2>Manutenções</h2>
+            <div class="property-details-actions">
+                <a class="btn property-secondary-button" asp-controller="EquipmentMaintenances" asp-action="Create" asp-route-propertyId="@Model.PropertyId" asp-route-selectedEquipment="1:@Model.Id">Registrar manutenção</a>
+                <a class="btn property-secondary-button" asp-controller="EquipmentMaintenances" asp-action="History" asp-route-equipmentKind="@((int)EquipmentKind.Tractor)" asp-route-id="@Model.Id">Histórico completo</a>
+            </div>
+        </div>
+        @if (Model.Maintenances.Count == 0)
+        {
+            <p class="equipment-empty-note">Nenhuma manutenção registrada.</p>
+        }
+        else
+        {
+            <partial name="_MaintenanceTable" model="Model.Maintenances" />
+        }
+    </section>
+</div>

@@ -1,0 +1,39 @@
+@model AgroVisionHub.ViewModels.LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Entrar";
+}
+
+<span class="eyebrow">BEM-VINDO DE VOLTA</span>
+<h2>Acesse sua conta</h2>
+<p class="auth-intro">Entre para continuar no Agro Vision Hub.</p>
+
+@if (ViewData["StatusMessage"] is string statusMessage && !string.IsNullOrWhiteSpace(statusMessage))
+{
+    <div class="auth-notice" role="status">@statusMessage</div>
+}
+
+<form asp-action="Login" method="post" class="auth-form">
+    <input asp-for="ReturnUrl" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <div class="form-field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <div class="field-heading">
+            <label asp-for="Password"></label>
+            <a asp-action="ForgotPassword">Esqueceu a senha?</a>
+        </div>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+    <label class="remember-option">
+        <input asp-for="RememberMe" />
+        <span>Manter conectado</span>
+    </label>
+    <button type="submit" class="btn auth-submit">Entrar com segurança</button>
+</form>
+
+<p class="auth-switch">Ainda não tem uma conta? <a asp-action="Register">Cadastre-se</a></p>

@@ -1,0 +1,39 @@
+@model EquipmentMaintenanceHistoryViewModel
+@{
+    ViewData["Title"] = "Histórico de manutenção";
+}
+
+<div class="property-details-page">
+    @if (Model.EquipmentKind == EquipmentKind.Tractor)
+    {
+        <a asp-controller="Tractors" asp-action="Details" asp-route-id="@Model.EquipmentId" class="property-back-link">&larr; Voltar ao trator</a>
+    }
+    else
+    {
+        <a asp-controller="Implements" asp-action="Details" asp-route-id="@Model.EquipmentId" class="property-back-link">&larr; Voltar ao implemento</a>
+    }
+    <section class="equipment-page-header">
+        <div>
+            <span class="properties-eyebrow">HISTÓRICO DE SERVIÇOS · @Model.PropertyName</span>
+            <h1>@Model.EquipmentName</h1>
+            <p>Registros de manutenção associados a este equipamento.</p>
+        </div>
+        <a class="btn property-primary-button"
+           asp-controller="EquipmentMaintenances"
+           asp-action="Create"
+           asp-route-propertyId="@Model.PropertyId"
+           asp-route-selectedEquipment="@($"{(int)Model.EquipmentKind}:{Model.EquipmentId}")">Nova manutenção</a>
+    </section>
+
+    @if (Model.Maintenances.Count == 0)
+    {
+        <section class="property-empty-state">
+            <h2>Nenhuma manutenção registrada</h2>
+            <p>O histórico permanece vazio até que um serviço real seja informado.</p>
+        </section>
+    }
+    else
+    {
+        <partial name="_MaintenanceTable" model="Model.Maintenances" />
+    }
+</div>

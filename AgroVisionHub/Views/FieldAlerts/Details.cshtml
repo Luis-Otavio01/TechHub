@@ -1,0 +1,98 @@
+@model AgroVisionHub.ViewModels.FieldAlertDetailsViewModel
+@{
+    ViewData["Title"] = "Detalhes do alerta";
+}
+
+<div class="field-ops-page">
+    <a asp-action="Index" class="property-back-link">&larr; Alertas de talhões</a>
+
+    @if (TempData["FieldAlertStatusMessage"] is string statusMessage)
+    {
+        <div class="alert alert-success" role="status">@statusMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ActionError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ActionError</div>
+    }
+
+    <section class="field-alert-detail-hero">
+        <div>
+            <span class="properties-eyebrow">@(Model.StatusLabel.ToUpperInvariant()) · @Model.ReportedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+            <h1>@Model.Title</h1>
+            <p>@Model.PropertyName <b>·</b> @Model.FieldName</p>
+        </div>
+        <span class="field-alert-status field-alert-status-large">@Model.StatusLabel</span>
+    </section>
+
+    <div class="field-alert-detail-grid">
+        <section class="field-alert-detail-card">
+            <span class="properties-eyebrow">OBSERVAÇÃO REGISTRADA</span>
+            <dl class="field-alert-facts">
+                <div><dt>Categoria</dt><dd>@Model.CategoryLabel</dd></div>
+                <div><dt>Prioridade informada</dt><dd>@Model.SeverityLabel</dd></div>
+                <div class="field-alert-fact-wide"><dt>Descrição</dt><dd>@Model.Description</dd></div>
+            </dl>
+            <div class="drone-disclaimer">
+                <strong>Sem detecção automática</strong>
+                <span>Os dados desta ocorrência foram informados por um usuário; o sistema não emitiu diagnóstico nem recomendação agronômica.</span>
+            </div>
+        </section>
+
+        <section class="field-alert-detail-card field-alert-mission-card">
+            <span class="properties-eyebrow">VISTORIA COM DRONE</span>
+            @if (Model.Status == FieldAlertStatus.Open)
+            {
+                <h2>Atribuir equipamento</h2>
+                <p>Escolha um drone ativo desta mesma propriedade. A atribuição organiza o trabalho e não envia comandos de voo.</p>
+                @if (Model.AvailableDrones.Count == 0)
+                {
+                    <div class="alert alert-warning">
+                        Não há drones ativos e livres cadastrados nesta propriedade.
+                        <a asp-controller="Drones" asp-action="Create">Cadastrar drone</a>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="Dispatch" asp-route-id="@Model.Id" method="post" class="drone-dispatch-form">
+                        <div class="property-form-field">
+                            <label for="DroneId">Drone para vistoria</label>
+                            <select id="DroneId" name="DroneId" class="form-select" required>
+                                <option value="">Selecione um drone</option>
+                                @foreach (var drone in Model.AvailableDrones)
+                                {
+                                    <option value="@drone.Id">@drone.Name · @drone.Manufacturer @drone.Model</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn property-primary-button">Atribuir vistoria</button>
+                    </form>
+                }
+            }
+            else if (Model.Status == FieldAlertStatus.Assigned)
+            {
+                <h2>Vistoria atribuída</h2>
+                <div class="assigned-drone-summary">
+                    <span class="assigned-drone-icon" aria-hidden="true">⌁</span>
+                    <span><strong>@Model.DroneName</strong><small>Atribuído em @Model.AssignedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></span>
+                </div>
+                <p>A equipe deve coordenar a vistoria e a operação do equipamento fora deste sistema.</p>
+                <form asp-action="Resolve" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn property-primary-button">Registrar conclusão da vistoria</button>
+                </form>
+            }
+            else
+            {
+                <h2>Alerta resolvido</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.DroneName))
+                {
+                    <div class="assigned-drone-summary">
+                        <span class="assigned-drone-icon" aria-hidden="true">⌁</span>
+                        <span><strong>@Model.DroneName</strong><small>Vistoria atribuída em @Model.AssignedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></span>
+                    </div>
+                }
+                <p>Conclusão registrada manualmente em @Model.ResolvedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm").</p>
+                <small class="field-alert-muted">O sistema não recebeu confirmação de voo nem telemetria.</small>
+            }
+        </section>
+    </div>
+</div>

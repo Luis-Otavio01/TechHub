@@ -1,0 +1,37 @@
+@model AgroVisionHub.ViewModels.PropertyCreateViewModel
+@{
+    ViewData["Title"] = "Nova propriedade";
+}
+
+<div class="property-form-page">
+    <a asp-action="Index" class="property-back-link">&larr; Minhas propriedades</a>
+    <span class="properties-eyebrow">CADASTRO RURAL</span>
+    <h1>Nova propriedade</h1>
+    <p class="property-form-intro">Informe os dados principais. As coordenadas são opcionais, mas devem ser preenchidas em conjunto.</p>
+
+    <form asp-action="Create" method="post" class="property-form-card">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_PropertyFormFields" model="Model" />
+        <div class="property-form-actions">
+            <button type="submit" class="btn property-primary-button">Salvar propriedade</button>
+            <a asp-action="Index" class="btn property-cancel-button">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"></script>
+    <script src="~/js/property-coordinate-map.js" asp-append-version="true"></script>
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer" />
+}

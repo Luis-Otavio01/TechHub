@@ -1,0 +1,70 @@
+@model StockLotDetailsViewModel
+@{
+    ViewData["Title"] = "Detalhes do lote";
+}
+
+<div class="property-details-page">
+    <a asp-action="Index" class="property-back-link">&larr; Estoque</a>
+    @if (ViewData["StatusMessage"] is string statusMessage)
+    {
+        <div class="alert alert-success" role="status">@statusMessage</div>
+    }
+    <section class="property-details-header">
+        <div>
+            <span class="properties-eyebrow">LOTE · @Model.LotNumber</span>
+            <h1>@Model.ProductName</h1>
+            <p>@Model.PropertyName · @Model.AvailableQuantity.ToString("N3") @Model.UnitOfMeasure</p>
+        </div>
+        <div class="property-details-actions">
+            <a class="btn property-secondary-button" asp-action="Move" asp-route-id="@Model.Id">Registrar movimentação</a>
+            <a class="btn property-primary-button" asp-action="EditLot" asp-route-id="@Model.Id">Editar lote</a>
+        </div>
+    </section>
+    <section class="property-details-card">
+        <h2>Saldo e armazenamento</h2>
+        <dl class="property-details-grid">
+            <div><dt>Categoria</dt><dd>@Html.DisplayFor(_ => Model.Category)</dd></div>
+            <div><dt>Estoque disponível</dt><dd>@Model.AvailableQuantity.ToString("N3") @Model.UnitOfMeasure</dd></div>
+            <div><dt>Estoque mínimo</dt><dd>@Model.MinimumQuantity.ToString("N3") @Model.UnitOfMeasure</dd></div>
+            <div><dt>Validade</dt><dd>@(Model.ExpiresOn?.ToString("dd/MM/yyyy") ?? "Não informada")</dd></div>
+            <div><dt>Local</dt><dd>@(Model.StorageLocation ?? "Não informado")</dd></div>
+        </dl>
+    </section>
+    <section class="equipment-history-card">
+        <div class="equipment-section-heading"><h2>Histórico de movimentações</h2></div>
+        @if (Model.Movements.Count == 0)
+        {
+            <p class="equipment-empty-note">Nenhuma movimentação registrada.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table equipment-table">
+                    <thead><tr><th>Data</th><th>Tipo</th><th>Variação</th><th>Saldo após</th><th>Motivo</th><th>Operação</th></tr></thead>
+                    <tbody>
+                    @foreach (var movement in Model.Movements)
+                    {
+                        <tr>
+                            <td>@movement.OccurredAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@Html.DisplayFor(_ => movement.Type)</td>
+                            <td>@movement.QuantityChange.ToString("+0.000;-0.000;0.000") @Model.UnitOfMeasure</td>
+                            <td>@movement.BalanceAfter.ToString("N3") @Model.UnitOfMeasure</td>
+                            <td>@movement.Reason</td>
+                            <td>
+                                @if (movement.OperationId.HasValue)
+                                {
+                                    <a asp-controller="AgriculturalOperations" asp-action="Details" asp-route-id="@movement.OperationId">#@movement.OperationId</a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

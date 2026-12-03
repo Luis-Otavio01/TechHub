@@ -1,0 +1,33 @@
+@model IReadOnlyList<EquipmentMaintenanceListItemViewModel>
+
+<div class="equipment-history-card">
+    <div class="table-responsive">
+        <table class="table equipment-table">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Equipamento</th>
+                    <th>Propriedade</th>
+                    <th>Tipo</th>
+                    <th>Serviço</th>
+                    <th>Custo</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var maintenance in Model)
+            {
+                <tr>
+                    <td>@maintenance.MaintainedOn.ToString("dd/MM/yyyy")</td>
+                    <td>@maintenance.EquipmentName</td>
+                    <td>@maintenance.PropertyName</td>
+                    <td>@Html.DisplayFor(_ => maintenance.MaintenanceType)</td>
+                    <td>@maintenance.Description</td>
+                    <td>@(maintenance.Cost?.ToString("C") ?? "—")</td>
+                    <td><a asp-controller="EquipmentMaintenances" asp-action="Details" asp-route-id="@maintenance.Id">Detalhes</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

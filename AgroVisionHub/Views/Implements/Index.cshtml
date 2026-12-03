@@ -1,0 +1,106 @@
+@model ImplementIndexViewModel
+@{
+    ViewData["Title"] = "Implementos";
+}
+
+<section class="equipment-page-header">
+    <div>
+        <span class="properties-eyebrow">FROTA AGRÍCOLA</span>
+        <h1>Implementos</h1>
+        <p>Gerencie implementos agrícolas por propriedade, fabricante e status.</p>
+    </div>
+    <a class="btn property-primary-button" asp-action="Create">+ Novo implemento</a>
+</section>
+
+@if (TempData["ImplementStatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+
+<form asp-action="Index" method="get" class="equipment-filter-form">
+    <div class="property-form-field">
+        <label asp-for="PropertyId">Propriedade</label>
+        <select asp-for="PropertyId" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var property in Model.Properties)
+            {
+                if (Model.PropertyId == property.Id)
+                {
+                    <option value="@property.Id" selected>@property.Name</option>
+                }
+                else
+                {
+                    <option value="@property.Id">@property.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="Manufacturer">Fabricante</label>
+        <select asp-for="Manufacturer" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var manufacturer in Model.Manufacturers)
+            {
+                if (Model.Manufacturer == manufacturer)
+                {
+                    <option value="@manufacturer" selected>@manufacturer</option>
+                }
+                else
+                {
+                    <option value="@manufacturer">@manufacturer</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="Status">Status</label>
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<EquipmentStatus>()" class="form-select">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <button class="btn property-secondary-button" type="submit">Filtrar</button>
+    <a asp-action="Index" class="property-clear-search">Limpar</a>
+</form>
+
+@if (Model.Implements.Count == 0)
+{
+    <section class="property-empty-state">
+        <div class="property-empty-icon" aria-hidden="true">I</div>
+        <h2>Nenhum implemento encontrado</h2>
+        <p>Cadastre um implemento ou ajuste os filtros. Categorias e fabricantes são informados pelo produtor.</p>
+        @if (Model.Properties.Count > 0)
+        {
+            <a class="btn property-primary-button" asp-action="Create">Cadastrar implemento</a>
+        }
+        else
+        {
+            <a class="btn property-primary-button" asp-controller="Properties" asp-action="Create">Cadastrar propriedade</a>
+        }
+    </section>
+}
+else
+{
+    <div class="equipment-card-grid">
+        @foreach (var implement in Model.Implements)
+        {
+            <article class="property-card equipment-card">
+                <div class="property-card-top">
+                    <span class="property-card-icon" aria-hidden="true">I</span>
+                    <span class="equipment-status">@Html.DisplayFor(_ => implement.Status)</span>
+                </div>
+                <h2>@implement.Name</h2>
+                <p class="property-location">@implement.PropertyName · @implement.Category</p>
+                <dl class="equipment-card-facts">
+                    <div><dt>Fabricante / modelo</dt><dd>@(implement.Manufacturer ?? "Não informado") · @(implement.Model ?? "—")</dd></div>
+                    <div><dt>Número de série</dt><dd>@(implement.SerialNumber ?? "Não informado")</dd></div>
+                    <div><dt>Associação</dt><dd>@(implement.IsAssigned ? "Em uso por um trator" : "Sem associação ativa")</dd></div>
+                </dl>
+                <div class="property-card-actions">
+                    <a asp-action="Details" asp-route-id="@implement.Id" class="btn property-card-primary">Detalhes</a>
+                    <a asp-action="Edit" asp-route-id="@implement.Id" class="btn property-card-secondary">Editar</a>
+                    <a asp-action="Delete" asp-route-id="@implement.Id" class="property-delete-link">Excluir</a>
+                </div>
+            </article>
+        }
+    </div>
+}

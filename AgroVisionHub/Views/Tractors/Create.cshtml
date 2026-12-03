@@ -1,0 +1,24 @@
+@model TractorCreateViewModel
+@{
+    ViewData["Title"] = "Novo trator";
+}
+
+<div class="property-form-page">
+    <a asp-action="Index" class="property-back-link">&larr; Tratores</a>
+    <span class="properties-eyebrow">FROTA AGRÍCOLA</span>
+    <h1>Novo trator</h1>
+    <p class="property-form-intro">Os dados são vinculados a uma propriedade da sua conta. Fabricante e modelo são livres.</p>
+    @if (ViewBag.Properties.Count == 0)
+    {
+        <div class="alert alert-warning">Cadastre uma propriedade antes de incluir um trator. <a asp-controller="Properties" asp-action="Create">Cadastrar propriedade</a></div>
+    }
+    <form asp-action="Create" method="post" class="property-form-card">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_TractorFormFields" model="Model" />
+        <div class="property-form-actions">
+            <button type="submit" class="btn property-primary-button" disabled="@(ViewBag.Properties.Count == 0)">Salvar trator</button>
+            <a asp-action="Index" class="btn property-cancel-button">Cancelar</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

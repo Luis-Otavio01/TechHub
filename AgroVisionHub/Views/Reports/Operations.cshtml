@@ -1,0 +1,110 @@
+@model AgriculturalOperationsReportViewModel
+@{
+    ViewData["Title"] = "Relatório de operações";
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">RELATÓRIOS</p>
+        <h1>Operações agrícolas</h1>
+        <p class="text-muted">Consulte e exporte somente os registros das suas propriedades.</p>
+    </div>
+</section>
+
+<form asp-action="Operations" method="get" class="filter-panel">
+    <div class="form-grid">
+        <div class="form-field">
+            <label asp-for="PropertyId">Propriedade</label>
+            <select asp-for="PropertyId" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var property in Model.Properties)
+                {
+                    <option value="@property.Id">@property.Name</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label asp-for="FieldId">Talhão</label>
+            <select asp-for="FieldId" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var field in Model.Fields)
+                {
+                    <option value="@field.Id">@field.Name · @field.PropertyName</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label asp-for="StartDate">Data inicial</label>
+            <input asp-for="StartDate" class="form-control" />
+        </div>
+        <div class="form-field">
+            <label asp-for="EndDate">Data final</label>
+            <input asp-for="EndDate" class="form-control" />
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-secondary">Filtrar</button>
+        <a asp-action="Operations" class="btn btn-outline-secondary">Limpar</a>
+        @if (!Model.RecordLimitExceeded)
+        {
+            <a asp-action="OperationsCsv"
+               asp-route-propertyId="@Model.PropertyId"
+               asp-route-fieldId="@Model.FieldId"
+               asp-route-startDate="@Model.StartDate"
+               asp-route-endDate="@Model.EndDate"
+               class="btn btn-primary">Baixar CSV</a>
+            <a asp-action="OperationsPrint"
+               asp-route-propertyId="@Model.PropertyId"
+               asp-route-fieldId="@Model.FieldId"
+               asp-route-startDate="@Model.StartDate"
+               asp-route-endDate="@Model.EndDate"
+               class="btn btn-outline-primary">Versão para impressão / PDF</a>
+        }
+    </div>
+</form>
+
+@if (Model.RecordLimitExceeded)
+{
+    <div class="alert alert-warning" role="status">
+        O resultado excede 10.000 registros. Aplique filtros antes de exportar.
+    </div>
+}
+
+<div class="table-responsive card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Propriedade / Talhão</th>
+                <th>Produto / Lote</th>
+                <th>Quantidade</th>
+                <th>Área tratada</th>
+                <th>Equipamento</th>
+                <th>Operador</th>
+                <th>Situação</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.Operations.Count == 0)
+        {
+            <tr><td colspan="8" class="empty-state">Nenhuma operação corresponde aos filtros.</td></tr>
+        }
+        else
+        {
+            @foreach (var operation in Model.Operations)
+            {
+                <tr>
+                    <td>@operation.OperationDate.ToString("d")</td>
+                    <td>@operation.PropertyName<br /><span class="text-muted">@operation.FieldName</span></td>
+                    <td>@operation.ProductName<br /><span class="text-muted">Lote @operation.LotNumber</span></td>
+                    <td>@operation.QuantityUsed.ToString("N3") @operation.UnitOfMeasure</td>
+                    <td>@operation.AreaTreatedHectares.ToString("N3") ha</td>
+                    <td>@(operation.TractorName ?? "—") / @(operation.ImplementName ?? "—")</td>
+                    <td>@operation.OperatorName</td>
+                    <td>@(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")</td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>

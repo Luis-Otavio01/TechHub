@@ -1,0 +1,129 @@
+@model AgriculturalOperationCreateViewModel
+@{
+    ViewData["Title"] = "Registrar operação";
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">OPERAÇÕES AGRÍCOLAS</p>
+        <h1>Registrar operação</h1>
+        <p class="text-muted">O registro ficará pendente e não movimentará o estoque até a confirmação.</p>
+    </div>
+</section>
+
+<form asp-action="Create" method="post" class="form-card">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="form-grid">
+        <div class="form-field">
+            <label asp-for="PropertyId"></label>
+            <select asp-for="PropertyId" class="form-select">
+                <option value="">Selecione uma propriedade</option>
+                @foreach (var property in Model.Properties)
+                {
+                    <option value="@property.Id">@property.Name</option>
+                }
+            </select>
+            <span asp-validation-for="PropertyId" class="text-danger"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="FieldId"></label>
+            <select asp-for="FieldId" class="form-select">
+                <option value="">Selecione um talhão</option>
+                @foreach (var field in Model.Fields)
+                {
+                    <option value="@field.Id" data-property-id="@field.PropertyId">@field.Name · @field.PropertyName</option>
+                }
+            </select>
+            <span asp-validation-for="FieldId" class="text-danger"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="ProductId"></label>
+            <select asp-for="ProductId" class="form-select">
+                <option value="">Selecione um produto</option>
+                @foreach (var product in Model.Products)
+                {
+                    <option value="@product.Id">@product.Name (@product.UnitOfMeasure)</option>
+                }
+            </select>
+            <span asp-validation-for="ProductId" class="text-danger"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="StockLotId"></label>
+            <select asp-for="StockLotId" class="form-select">
+                <option value="">Selecione um lote</option>
+                @foreach (var lot in Model.StockLots)
+                {
+                    <option value="@lot.Id" data-property-id="@lot.PropertyId" data-product-id="@lot.ProductId">
+                        @lot.ProductName · @lot.PropertyName · @lot.LotNumber ·
+                        disponível @lot.AvailableQuantity.ToString("N2") @lot.UnitOfMeasure ·
+                        vence @(lot.ExpiresOn?.ToString("dd/MM/yyyy") ?? "sem validade")
+                    </option>
+                }
+            </select>
+            <span asp-validation-for="StockLotId" class="text-danger"></span>
+            <span class="field-help">Lote e propriedade serão verificados novamente no servidor.</span>
+        </div>
+        <div class="form-field">
+            <label asp-for="QuantityUsed"></label>
+            <input asp-for="QuantityUsed" class="form-control" />
+            <span asp-validation-for="QuantityUsed" class="text-danger"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="AreaTreatedHectares"></label>
+            <input asp-for="AreaTreatedHectares" class="form-control" />
+            <span asp-validation-for="AreaTreatedHectares" class="text-danger"></span>
+            <span class="field-help">A área informada é registrada como enviada, sem recomendação agronômica.</span>
+        </div>
+        <div class="form-field">
+            <label asp-for="DosePerHectare"></label>
+            <input asp-for="DosePerHectare" class="form-control" />
+            <span asp-validation-for="DosePerHectare" class="text-danger"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="OperationDate"></label>
+            <input asp-for="OperationDate" class="form-control" />
+            <span asp-validation-for="OperationDate" class="text-danger"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="TractorId"></label>
+            <select asp-for="TractorId" class="form-select">
+                <option value="">Não informado</option>
+                @foreach (var tractor in Model.Tractors)
+                {
+                    <option value="@tractor.Id" data-property-id="@tractor.PropertyId">@tractor.Name · @tractor.PropertyName</option>
+                }
+            </select>
+            <span asp-validation-for="TractorId" class="text-danger"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="ImplementId"></label>
+            <select asp-for="ImplementId" class="form-select">
+                <option value="">Não informado</option>
+                @foreach (var implement in Model.Implements)
+                {
+                    <option value="@implement.Id" data-property-id="@implement.PropertyId">@implement.Name · @implement.PropertyName</option>
+                }
+            </select>
+            <span asp-validation-for="ImplementId" class="text-danger"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="OperatorName"></label>
+            <input asp-for="OperatorName" class="form-control" />
+            <span asp-validation-for="OperatorName" class="text-danger"></span>
+        </div>
+        <div class="form-field form-field-wide">
+            <label asp-for="Notes"></label>
+            <textarea asp-for="Notes" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Salvar como pendente</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/agricultural-operation-form.js" asp-append-version="true"></script>
+}

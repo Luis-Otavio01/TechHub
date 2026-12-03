@@ -1,0 +1,66 @@
+﻿@{
+    ViewData["Title"] = "Privacidade e dados";
+}
+
+<article class="privacy-page">
+    <header>
+        <p class="properties-eyebrow">AGRO VISION HUB</p>
+        <h1>@ViewData["Title"]</h1>
+        <p class="lead">
+            Este aviso descreve, em termos técnicos, os dados tratados pelas funcionalidades
+            disponíveis nesta aplicação. Ele não substitui a política jurídica do controlador.
+        </p>
+    </header>
+
+    <section>
+        <h2>Dados tratados</h2>
+        <ul>
+            <li>Dados da conta, como nome, e-mail e dados técnicos de autenticação.</li>
+            <li>Dados informados sobre propriedades, talhões, áreas, culturas, solo e geometrias GeoJSON.</li>
+            <li>Cadastros de produtos, lotes, estoque, equipamentos, manutenções e operações agrícolas.</li>
+            <li>Dados técnicos necessários para autenticação por cookie, proteger formulários e prevenir abuso.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Finalidades e funcionamento</h2>
+        <p>
+            Os dados são usados para autenticar usuários e enviar mensagens de recuperação
+            de senha quando o SMTP estiver configurado, e fornecer
+            as ferramentas de gestão agrícola. O acesso aos registros é limitado ao produtor
+            autenticado e às propriedades sob sua responsabilidade.
+        </p>
+        <p>
+            Os mapas usam tiles do OpenStreetMap; o serviço recebe a região exibida para
+            carregar o mapa. A localização do dispositivo só é solicitada quando o usuário
+            aciona essa opção no formulário, sem rastreamento em segundo plano. A aplicação
+            não conecta equipamentos nem coleta telemetria.
+        </p>
+    </section>
+
+    <section>
+        <h2>Cookies e armazenamento</h2>
+        <p>
+            Cookies essenciais são utilizados para autenticação e proteção antifalsificação.
+            O login não mantém estado de sessão no servidor. A hospedagem pode manter cópias
+            de segurança e logs conforme sua própria configuração.
+        </p>
+    </section>
+
+    <section>
+        <h2>Retenção, direitos e contato</h2>
+        <p>
+            Os prazos de retenção, o canal do controlador para solicitações de titulares e o
+            procedimento de encerramento ou exclusão de contas dependem da organização que
+            opera a instalação e ainda precisam ser definidos antes do uso em produção.
+            Solicitações devem ser encaminhadas ao responsável pela implantação.
+        </p>
+    </section>
+
+    <aside class="alert alert-warning" role="note">
+        <strong>Revisão necessária antes da produção:</strong>
+        identifique o controlador e seu canal de contato, documente bases legais, retenção,
+        compartilhamento com hospedagem e SMTP e procedimentos para atender solicitações.
+        Este texto não declara conformidade legal nem substitui revisão especializada.
+    </aside>
+</article>

@@ -1,0 +1,21 @@
+@model AgroVisionHub.ViewModels.FieldDeleteViewModel
+@{
+    ViewData["Title"] = "Excluir talhão";
+}
+
+<div class="property-delete-page">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="property-back-link">&larr; Voltar aos detalhes</a>
+    <section class="property-delete-card">
+        <span class="property-delete-warning" aria-hidden="true">!</span>
+        <span class="properties-eyebrow">CONFIRMAÇÃO</span>
+        <h1>Excluir talhão?</h1>
+        <p>Confirme a exclusão de <strong>@Model.Name</strong> (@Model.Code), da propriedade <strong>@Model.PropertyName</strong>.</p>
+        <p class="property-delete-note">Registros associados impedem a exclusão; nenhum dado agrícola relacionado será removido em cascata.</p>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="property-delete-actions">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn property-danger-button">Sim, excluir</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn property-cancel-button">Cancelar</a>
+        </form>
+    </section>
+</div>

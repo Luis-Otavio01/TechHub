@@ -1,0 +1,126 @@
+@model AgroVisionHub.ViewModels.FieldDetailsViewModel
+@{
+    ViewData["Title"] = "Detalhes do talhão";
+}
+
+<div class="property-details-page">
+    <a asp-action="Index" class="property-back-link">&larr; Meus talhões</a>
+    <section class="property-details-header">
+        <div>
+            <span class="properties-eyebrow">TALHÃO AGRÍCOLA · @Model.Code</span>
+            <h1>@Model.Name</h1>
+            <p><a asp-controller="Properties" asp-action="Details" asp-route-id="@Model.PropertyId">@Model.PropertyName</a></p>
+        </div>
+        <div class="property-details-actions">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn property-primary-button">Editar</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn property-danger-button">Excluir</a>
+        </div>
+    </section>
+
+    <section class="property-details-card">
+        <h2>Informações do talhão</h2>
+        <dl class="property-details-grid">
+            <div><dt>Propriedade</dt><dd>@Model.PropertyName</dd></div>
+            <div><dt>Código</dt><dd>@Model.Code</dd></div>
+            <div><dt>Área</dt><dd>@Model.AreaHectares.ToString("N2") hectares</dd></div>
+            <div><dt>Cultura</dt><dd>@Model.CropType</dd></div>
+            <div><dt>Tipo de solo</dt><dd>@(Model.SoilType ?? "Não informado")</dd></div>
+            <div><dt>Plantio</dt><dd>@(Model.PlantingDate?.ToString("dd/MM/yyyy") ?? "Não informado")</dd></div>
+            <div><dt>Previsão de colheita</dt><dd>@(Model.ExpectedHarvestDate?.ToString("dd/MM/yyyy") ?? "Não informada")</dd></div>
+            <div><dt>Data de cadastro</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
+            <div><dt>Latitude central</dt><dd>@(Model.Latitude?.ToString("F6") ?? "Não informada")</dd></div>
+            <div><dt>Longitude central</dt><dd>@(Model.Longitude?.ToString("F6") ?? "Não informada")</dd></div>
+            <div class="field-description"><dt>Descrição</dt><dd>@(Model.Description ?? "Não informada")</dd></div>
+        </dl>
+    </section>
+
+    <section class="field-map-card">
+        <div>
+            <span class="properties-eyebrow">VISUALIZAÇÃO GEOGRÁFICA</span>
+            <h2>Localização e limite</h2>
+            <p>O mapa exibe somente coordenadas e polígonos informados para este talhão.</p>
+        </div>
+        @if (Model.BoundaryCoordinates is not null || (Model.Latitude.HasValue && Model.Longitude.HasValue))
+        {
+            <div id="field-map"
+                 class="field-map"
+                 role="img"
+                 aria-label="Mapa com a localização e os limites informados do talhão"
+                 data-geojson="@Model.BoundaryCoordinates"
+                 data-latitude="@(Model.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                 data-longitude="@(Model.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture))"></div>
+            <div id="field-map-error" class="field-map-message" role="status" hidden></div>
+        }
+        else
+        {
+            <div class="field-map-empty">
+                <p>Não há coordenadas ou limites geográficos cadastrados para este talhão.</p>
+                <a asp-action="Edit" asp-route-id="@Model.Id">Adicionar coordenadas</a>
+            </div>
+        }
+    </section>
+
+    <section class="property-related-placeholder">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="properties-eyebrow">ATIVIDADE DO TALHÃO</span>
+                <h2>Operações agrícolas</h2>
+            </div>
+            <div class="dashboard-equipment-links">
+                <a class="btn property-secondary-button"
+                   asp-controller="Maps" asp-action="Index"
+                   asp-route-propertyId="@Model.PropertyId" asp-route-fieldId="@Model.Id">Mapa e histórico</a>
+                <a class="btn property-primary-button"
+                   asp-controller="AgriculturalOperations" asp-action="Create"
+                   asp-route-propertyId="@Model.PropertyId" asp-route-fieldId="@Model.Id">Registrar operação</a>
+            </div>
+        </div>
+        @if (Model.RecentOperations.Count == 0)
+        {
+            <p>Nenhuma operação foi registrada para este talhão.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr><th>Data</th><th>Produto</th><th>Área tratada</th><th>Situação</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var operation in Model.RecentOperations)
+                    {
+                        <tr>
+                            <td>@operation.OperationDate.ToString("d")</td>
+                            <td>@operation.ProductName</td>
+                            <td>@operation.AreaTreatedHectares.ToString("N2") ha</td>
+                            <td>@(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")</td>
+                            <td><a asp-controller="AgriculturalOperations" asp-action="Details" asp-route-id="@operation.Id">Detalhes</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@section Styles {
+    @if (Model.BoundaryCoordinates is not null || (Model.Latitude.HasValue && Model.Longitude.HasValue))
+    {
+        <link rel="stylesheet"
+              href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+              integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+              crossorigin="anonymous"
+              referrerpolicy="no-referrer" />
+    }
+}
+@section Scripts {
+    @if (Model.BoundaryCoordinates is not null || (Model.Latitude.HasValue && Model.Longitude.HasValue))
+    {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+                integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+                crossorigin="anonymous"
+                referrerpolicy="no-referrer"></script>
+        <script src="~/js/field-map.js" asp-append-version="true"></script>
+    }
+}

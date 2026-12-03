@@ -1,0 +1,10 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Acesso negado";
+}
+
+<span class="eyebrow">ACESSO RESTRITO</span>
+<div class="message-mark message-mark-warning" aria-hidden="true">!</div>
+<h2>Acesso não autorizado</h2>
+<p class="auth-intro">Sua conta não tem permissão para acessar este recurso.</p>
+<a asp-controller="Home" asp-action="Index" class="btn auth-submit">Voltar ao início</a>

@@ -1,0 +1,115 @@
+@model AgriculturalOperationIndexViewModel
+@using AgroVisionHub.Models.Entities
+@{
+    ViewData["Title"] = "Operações agrícolas";
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">REGISTROS DA PRODUÇÃO</p>
+        <h1>Operações agrícolas</h1>
+        <p class="text-muted">Consulte as aplicações e operações vinculadas aos seus talhões.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Reports" asp-action="Operations" class="btn btn-outline-primary">Relatórios</a>
+        <a asp-action="Create" class="btn btn-primary">Registrar operação</a>
+    </div>
+</section>
+
+@if (ViewData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+@if (ViewData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning" role="alert">@errorMessage</div>
+}
+
+<form asp-action="Index" method="get" class="filter-panel">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="form-grid">
+        <div class="form-field">
+            <label asp-for="PropertyId">Propriedade</label>
+            <select asp-for="PropertyId" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var property in Model.Properties)
+                {
+                    <option value="@property.Id">@property.Name</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label asp-for="FieldId">Talhão</label>
+            <select asp-for="FieldId" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var field in Model.Fields)
+                {
+                    <option value="@field.Id">@field.Name · @field.PropertyName</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label asp-for="ProductId">Produto</label>
+            <select asp-for="ProductId" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var product in Model.Products)
+                {
+                    <option value="@product.Id">@product.Name</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label asp-for="Status">Situação</label>
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<AgriculturalOperationStatus>()" class="form-select">
+                <option value="">Todas</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-secondary">Filtrar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
+    </div>
+</form>
+
+<div class="table-responsive card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Propriedade / Talhão</th>
+                <th>Produto</th>
+                <th>Quantidade</th>
+                <th>Área tratada</th>
+                <th>Operador</th>
+                <th>Situação</th>
+                <th><span class="visually-hidden">Ações</span></th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.Operations.Count == 0)
+        {
+            <tr><td colspan="8" class="empty-state">Nenhuma operação corresponde aos filtros.</td></tr>
+        }
+        else
+        {
+            @foreach (var operation in Model.Operations)
+            {
+                <tr>
+                    <td>@operation.OperationDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@operation.PropertyName<br /><span class="text-muted">@operation.FieldName</span></td>
+                    <td>@operation.ProductName</td>
+                    <td>@operation.QuantityUsed.ToString("N2") @operation.UnitOfMeasure</td>
+                    <td>@operation.AreaTreatedHectares.ToString("N2") ha</td>
+                    <td>@operation.OperatorName</td>
+                    <td>
+                        <span class="status-badge @(operation.Status == AgriculturalOperationStatus.Confirmed ? "status-active" : "status-pending")">
+                            @(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")
+                        </span>
+                    </td>
+                    <td><a asp-action="Details" asp-route-id="@operation.Id" class="btn btn-sm btn-outline-secondary">Detalhes</a></td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>

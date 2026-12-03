@@ -1,0 +1,39 @@
+@model StockMovementCreateViewModel
+@{
+    ViewData["Title"] = "Movimentar estoque";
+}
+
+<div class="property-form-page">
+    <a asp-action="Details" asp-route-id="@Model.StockLotId" class="property-back-link">&larr; Voltar ao lote</a>
+    <span class="properties-eyebrow">MOVIMENTAÇÃO DE ESTOQUE</span>
+    <h1>@Model.ProductName · lote @Model.LotNumber</h1>
+    <p class="property-form-intro">Saldo atual: @Model.CurrentBalance.ToString("N3") @Model.UnitOfMeasure. Ajustes são variações assinadas e exigem justificativa.</p>
+    <form asp-action="Move" method="post" class="property-form-card">
+        <input asp-for="StockLotId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="field-form-grid">
+            <div class="property-form-field">
+                <label asp-for="Type"></label>
+                <select asp-for="Type" asp-items="Html.GetEnumSelectList<StockMovementType>()" class="form-select">
+                    <option value="">Selecione</option>
+                </select>
+                <span asp-validation-for="Type" class="text-danger"></span>
+            </div>
+            <div class="property-form-field">
+                <label asp-for="Quantity"></label>
+                <input asp-for="Quantity" class="form-control" type="number" step="0.001" />
+                <span asp-validation-for="Quantity" class="text-danger"></span>
+            </div>
+            <div class="property-form-field field-form-wide">
+                <label asp-for="Reason"></label>
+                <input asp-for="Reason" class="form-control" />
+                <span asp-validation-for="Reason" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="property-form-actions">
+            <button type="submit" class="btn property-primary-button">Registrar movimentação</button>
+            <a asp-action="Details" asp-route-id="@Model.StockLotId" class="btn property-cancel-button">Cancelar</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,38 @@
+@model AgroVisionHub.ViewModels.RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Criar conta";
+}
+
+<a asp-action="Login" class="auth-back">&larr; Voltar ao login</a>
+<span class="eyebrow">COMECE POR AQUI</span>
+<h2>Criar sua conta</h2>
+<p class="auth-intro">Cadastre-se para acessar o Agro Vision Hub.</p>
+
+<form asp-action="Register" method="post" class="auth-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <div class="form-field">
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="name" autofocus />
+        <span asp-validation-for="FullName" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+        <small class="field-hint">Use pelo menos 12 caracteres, com maiúscula, minúscula, número e símbolo.</small>
+    </div>
+    <div class="form-field">
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+    </div>
+    <button type="submit" class="btn auth-submit">Criar conta</button>
+</form>
+
+<p class="auth-switch">Já tem uma conta? <a asp-action="Login">Entrar</a></p>

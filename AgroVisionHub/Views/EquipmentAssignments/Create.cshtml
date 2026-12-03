@@ -1,0 +1,63 @@
+@model EquipmentAssignmentCreateViewModel
+@{
+    ViewData["Title"] = "Associar implemento";
+}
+
+<div class="property-form-page">
+    <a asp-controller="Tractors" asp-action="Index" class="property-back-link">&larr; Equipamentos</a>
+    <span class="properties-eyebrow">ASSOCIAÇÃO DE EQUIPAMENTOS</span>
+    <h1>Associar implemento a trator</h1>
+    <p class="property-form-intro">Os dois equipamentos precisam pertencer à mesma propriedade e estar ativos. Cada implemento pode ter somente uma associação ativa.</p>
+    <form asp-action="Create" method="post" class="property-form-card">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="field-form-grid">
+            <div class="property-form-field">
+                <label asp-for="TractorId"></label>
+                <select asp-for="TractorId" class="form-select">
+                    <option value="">Selecione um trator</option>
+                    @foreach (var tractor in Model.Tractors)
+                    {
+                        if (Model.TractorId == tractor.Id)
+                        {
+                            <option value="@tractor.Id" selected>@tractor.PropertyName — @tractor.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@tractor.Id">@tractor.PropertyName — @tractor.Name</option>
+                        }
+                    }
+                </select>
+                <span asp-validation-for="TractorId" class="text-danger"></span>
+            </div>
+            <div class="property-form-field">
+                <label asp-for="ImplementId"></label>
+                <select asp-for="ImplementId" class="form-select">
+                    <option value="">Selecione um implemento</option>
+                    @foreach (var implement in Model.Implements)
+                    {
+                        if (Model.ImplementId == implement.Id)
+                        {
+                            <option value="@implement.Id" selected>@implement.PropertyName — @implement.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@implement.Id">@implement.PropertyName — @implement.Name</option>
+                        }
+                    }
+                </select>
+                <span asp-validation-for="ImplementId" class="text-danger"></span>
+            </div>
+            <div class="property-form-field field-form-wide">
+                <label asp-for="Notes"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+        </div>
+        <p class="field-form-help">A data de início é registrada pelo servidor. O encerramento preserva o histórico e libera o implemento para nova associação.</p>
+        <div class="property-form-actions">
+            <button type="submit" class="btn property-primary-button">Registrar associação</button>
+            <a asp-controller="Tractors" asp-action="Index" class="btn property-cancel-button">Cancelar</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

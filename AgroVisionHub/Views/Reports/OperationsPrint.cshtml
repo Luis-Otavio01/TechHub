@@ -1,0 +1,70 @@
+@model AgriculturalOperationsReportViewModel
+@{
+    ViewData["Title"] = "Relatório para impressão";
+}
+
+<style>
+    .print-actions { margin-bottom: 1.5rem; }
+    .print-report h1 { margin-bottom: .25rem; }
+    .print-report table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .print-report th, .print-report td { border: 1px solid #adb5bd; padding: .35rem; text-align: left; }
+    .print-report th { background: #e9ecef; }
+    @@page { size: landscape; }
+    @@media print {
+        .print-actions, header, footer { display: none !important; }
+        .container { max-width: none !important; width: 100%; padding: 0; }
+        .print-report { max-width: none; }
+        .print-report table { font-size: 8pt; }
+        .print-report tr { break-inside: avoid; }
+    }
+</style>
+
+<div class="print-actions">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Salvar como PDF</button>
+    <a asp-action="Operations"
+       asp-route-propertyId="@Model.PropertyId"
+       asp-route-fieldId="@Model.FieldId"
+       asp-route-startDate="@Model.StartDate"
+       asp-route-endDate="@Model.EndDate"
+       class="btn btn-outline-secondary">Voltar</a>
+</div>
+
+<article class="print-report">
+    <h1>Relatório de operações agrícolas</h1>
+    <p>
+        Gerado em @DateTimeOffset.Now.ToString("g") ·
+        Período: @(Model.StartDate?.ToString("d") ?? "início") a @(Model.EndDate?.ToString("d") ?? "hoje")
+    </p>
+    @if (Model.PropertyId.HasValue)
+    {
+        <p>Propriedade: @Model.Properties.Single(property => property.Id == Model.PropertyId).Name</p>
+    }
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th><th>Propriedade</th><th>Talhão</th><th>Produto / lote</th>
+                <th>Quantidade</th><th>Área (ha)</th><th>Dose/ha</th><th>Trator</th>
+                <th>Implemento</th><th>Operador</th><th>Situação</th><th>Observações</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var operation in Model.Operations)
+        {
+            <tr>
+                <td>@operation.OperationDate.ToString("d")</td>
+                <td>@operation.PropertyName</td>
+                <td>@operation.FieldName</td>
+                <td>@operation.ProductName / @operation.LotNumber</td>
+                <td>@operation.QuantityUsed.ToString("N3") @operation.UnitOfMeasure</td>
+                <td>@operation.AreaTreatedHectares.ToString("N3")</td>
+                <td>@(operation.DosePerHectare?.ToString("N3") ?? "—")</td>
+                <td>@(operation.TractorName ?? "—")</td>
+                <td>@(operation.ImplementName ?? "—")</td>
+                <td>@operation.OperatorName</td>
+                <td>@(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")</td>
+                <td>@operation.Notes</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</article>

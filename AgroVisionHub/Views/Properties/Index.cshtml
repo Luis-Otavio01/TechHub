@@ -1,0 +1,74 @@
+@model AgroVisionHub.ViewModels.PropertyIndexViewModel
+@{
+    ViewData["Title"] = "Minhas propriedades";
+}
+
+<section class="properties-page-header">
+    <div>
+        <span class="properties-eyebrow">GESTÃO RURAL</span>
+        <h1>Minhas propriedades</h1>
+        <p>Consulte e gerencie as propriedades vinculadas à sua conta.</p>
+    </div>
+    <a class="btn property-primary-button" asp-action="Create">+ Nova propriedade</a>
+</section>
+
+@if (TempData["PropertyStatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+
+<form asp-action="Index" method="get" class="property-search-form">
+    <div class="property-search-field">
+        <label asp-for="Search" class="visually-hidden"></label>
+        <input asp-for="Search" class="form-control" placeholder="Pesquisar por nome ou cidade" />
+        <span asp-validation-for="Search" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn property-secondary-button">Pesquisar</button>
+    @if (!string.IsNullOrWhiteSpace(Model.Search))
+    {
+        <a asp-action="Index" class="property-clear-search">Limpar</a>
+    }
+</form>
+
+@if (Model.Properties.Count == 0)
+{
+    <section class="property-empty-state">
+        <div class="property-empty-icon" aria-hidden="true">⌂</div>
+        <h2>@(string.IsNullOrWhiteSpace(Model.Search) ? "Sua primeira propriedade começa aqui" : "Nenhuma propriedade encontrada")</h2>
+        <p>
+            @(string.IsNullOrWhiteSpace(Model.Search)
+                ? "Cadastre uma propriedade para começar a organizar suas atividades rurais."
+                : "Tente pesquisar por outro nome ou cidade.")
+        </p>
+        @if (string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a class="btn property-primary-button" asp-action="Create">Cadastrar propriedade</a>
+        }
+    </section>
+}
+else
+{
+    <div class="property-card-grid">
+        @foreach (var property in Model.Properties)
+        {
+            <article class="property-card">
+                <div class="property-card-top">
+                    <span class="property-card-icon" aria-hidden="true">⌂</span>
+                    <span class="property-area">@property.TotalAreaHectares.ToString("N2") ha</span>
+                </div>
+                <h2>@property.Name</h2>
+                <p class="property-location">@property.City, @property.State</p>
+                <p class="property-created">Cadastrada em @property.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</p>
+                <div class="property-card-actions">
+                    <a asp-action="Details" asp-route-id="@property.Id" class="btn property-card-primary">Visualizar</a>
+                    <a asp-action="Edit" asp-route-id="@property.Id" class="btn property-card-secondary">Editar</a>
+                    <a asp-action="Delete" asp-route-id="@property.Id" class="property-delete-link">Excluir</a>
+                </div>
+            </article>
+        }
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

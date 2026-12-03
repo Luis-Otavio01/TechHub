@@ -1,0 +1,42 @@
+@model EquipmentMaintenanceDetailsViewModel
+@{
+    ViewData["Title"] = "Detalhes da manutenção";
+}
+
+<div class="property-details-page">
+    <a asp-action="Index" class="property-back-link">&larr; Manutenções</a>
+    <section class="property-details-header">
+        <div>
+            <span class="properties-eyebrow">REGISTRO DE MANUTENÇÃO</span>
+            <h1>@Html.DisplayFor(_ => Model.MaintenanceType)</h1>
+            <p>@Model.MaintainedOn.ToString("dd/MM/yyyy") · @Model.EquipmentName</p>
+        </div>
+        <div class="property-details-actions">
+            @if (Model.EquipmentKind == EquipmentKind.Tractor)
+            {
+                <a class="btn property-secondary-button" asp-controller="Tractors" asp-action="Details" asp-route-id="@Model.EquipmentId">Ver trator</a>
+            }
+            else
+            {
+                <a class="btn property-secondary-button" asp-controller="Implements" asp-action="Details" asp-route-id="@Model.EquipmentId">Ver implemento</a>
+            }
+        </div>
+    </section>
+
+    <section class="property-details-card">
+        <h2>Dados do serviço</h2>
+        <dl class="property-details-grid">
+            <div><dt>Equipamento</dt><dd>@Model.EquipmentName</dd></div>
+            <div><dt>Propriedade</dt><dd>@Model.PropertyName</dd></div>
+            <div><dt>Tipo</dt><dd>@Html.DisplayFor(_ => Model.MaintenanceType)</dd></div>
+            <div><dt>Data</dt><dd>@Model.MaintainedOn.ToString("dd/MM/yyyy")</dd></div>
+            <div><dt>Custo</dt><dd>@(Model.Cost?.ToString("C") ?? "Não informado")</dd></div>
+            @if (Model.EquipmentKind == EquipmentKind.Tractor)
+            {
+                <div><dt>Horímetro</dt><dd>@(Model.HourMeter.HasValue ? $"{Model.HourMeter.Value:N1} h" : "Não informado")</dd></div>
+            }
+            <div class="field-description"><dt>Serviço</dt><dd>@Model.Description</dd></div>
+            <div class="field-description"><dt>Observações</dt><dd>@(Model.Notes ?? "Nenhuma")</dd></div>
+        </dl>
+    </section>
+</div>

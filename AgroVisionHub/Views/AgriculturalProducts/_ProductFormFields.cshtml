@@ -1,0 +1,35 @@
+@model AgriculturalProductFormViewModel
+<div class="field-form-grid">
+    <div class="property-form-field">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="Manufacturer"></label>
+        <input asp-for="Manufacturer" class="form-control" />
+        <span asp-validation-for="Manufacturer" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="Category"></label>
+        <select asp-for="Category" asp-items="Html.GetEnumSelectList<ProductCategory>()" class="form-select">
+            <option value="">Selecione</option>
+        </select>
+        <span asp-validation-for="Category" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="UnitOfMeasure"></label>
+        <input asp-for="UnitOfMeasure" class="form-control" placeholder="Ex.: kg, L, unidade" />
+        <span asp-validation-for="UnitOfMeasure" class="text-danger"></span>
+    </div>
+    <div class="property-form-field field-form-wide">
+        <label asp-for="ActiveIngredient"></label>
+        <input asp-for="ActiveIngredient" class="form-control" />
+        <span asp-validation-for="ActiveIngredient" class="text-danger"></span>
+    </div>
+    <div class="property-form-field field-form-wide">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+@model AgriculturalProductDetailsViewModel
+@{
+    ViewData["Title"] = "Detalhes do produto";
+}
+
+<div class="property-details-page">
+    <a asp-action="Index" class="property-back-link">&larr; Produtos agrícolas</a>
+    <section class="property-details-header">
+        <div>
+            <span class="properties-eyebrow">PRODUTO · @Html.DisplayFor(_ => Model.Category)</span>
+            <h1>@Model.Name</h1>
+            <p>@Model.UnitOfMeasure · @(Model.Manufacturer ?? "Fabricante não informado")</p>
+        </div>
+        <div class="property-details-actions">
+            <a asp-controller="Inventory" asp-action="Receive" class="btn property-secondary-button">Registrar entrada</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn property-primary-button">Editar</a>
+        </div>
+    </section>
+
+    <section class="property-details-card">
+        <h2>Informações do produto</h2>
+        <dl class="property-details-grid">
+            <div><dt>Categoria</dt><dd>@Html.DisplayFor(_ => Model.Category)</dd></div>
+            <div><dt>Unidade de medida</dt><dd>@Model.UnitOfMeasure</dd></div>
+            <div><dt>Fabricante</dt><dd>@(Model.Manufacturer ?? "Não informado")</dd></div>
+            <div><dt>Princípio ativo</dt><dd>@(Model.ActiveIngredient ?? "Não informado")</dd></div>
+            <div class="field-description"><dt>Descrição</dt><dd>@(Model.Description ?? "Não informada")</dd></div>
+        </dl>
+    </section>
+
+    <section class="equipment-history-card">
+        <div class="equipment-section-heading"><h2>Lotes de estoque</h2></div>
+        @if (Model.StockLots.Count == 0)
+        {
+            <p class="equipment-empty-note">Ainda não há estoque registrado para este produto.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table equipment-table">
+                    <thead><tr><th>Propriedade</th><th>Lote</th><th>Disponível</th><th>Mínimo</th><th>Validade</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var lot in Model.StockLots)
+                    {
+                        <tr>
+                            <td>@lot.PropertyName</td>
+                            <td>@lot.LotNumber</td>
+                            <td>@lot.AvailableQuantity.ToString("N3") @lot.UnitOfMeasure</td>
+                            <td>@lot.MinimumQuantity.ToString("N3") @lot.UnitOfMeasure</td>
+                            <td>@(lot.ExpiresOn?.ToString("dd/MM/yyyy") ?? "Não informada")</td>
+                            <td><a asp-controller="Inventory" asp-action="Details" asp-route-id="@lot.Id">Estoque</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

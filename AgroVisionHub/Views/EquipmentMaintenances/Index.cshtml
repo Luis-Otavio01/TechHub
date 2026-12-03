@@ -1,0 +1,61 @@
+@model EquipmentMaintenanceIndexViewModel
+@{
+    ViewData["Title"] = "Manutenções";
+}
+
+<section class="equipment-page-header">
+    <div>
+        <span class="properties-eyebrow">HISTÓRICO DE SERVIÇOS</span>
+        <h1>Manutenções</h1>
+        <p>Consulte os registros de serviço dos equipamentos das suas propriedades.</p>
+    </div>
+    <a class="btn property-primary-button" asp-action="Create">+ Registrar manutenção</a>
+</section>
+
+<form asp-action="Index" method="get" class="equipment-filter-form">
+    <div class="property-form-field">
+        <label asp-for="PropertyId">Propriedade</label>
+        <select asp-for="PropertyId" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var property in Model.Properties)
+            {
+                if (Model.PropertyId == property.Id)
+                {
+                    <option value="@property.Id" selected>@property.Name</option>
+                }
+                else
+                {
+                    <option value="@property.Id">@property.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="EquipmentKind">Equipamento</label>
+        <select asp-for="EquipmentKind" asp-items="Html.GetEnumSelectList<EquipmentKind>()" class="form-select">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="MaintenanceType">Tipo de manutenção</label>
+        <select asp-for="MaintenanceType" asp-items="Html.GetEnumSelectList<EquipmentMaintenanceType>()" class="form-select">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <button class="btn property-secondary-button" type="submit">Filtrar</button>
+    <a asp-action="Index" class="property-clear-search">Limpar</a>
+</form>
+
+@if (Model.Maintenances.Count == 0)
+{
+    <section class="property-empty-state">
+        <div class="property-empty-icon" aria-hidden="true">M</div>
+        <h2>Nenhuma manutenção cadastrada</h2>
+        <p>Registre serviços executados para manter o histórico real dos equipamentos.</p>
+        <a class="btn property-primary-button" asp-action="Create">Registrar manutenção</a>
+    </section>
+}
+else
+{
+    <partial name="_MaintenanceTable" model="Model.Maintenances" />
+}

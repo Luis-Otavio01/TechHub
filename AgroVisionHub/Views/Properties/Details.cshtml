@@ -1,0 +1,98 @@
+@model AgroVisionHub.ViewModels.PropertyDetailsViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Detalhes da propriedade";
+}
+
+<div class="property-details-page">
+    <a asp-action="Index" class="property-back-link">&larr; Minhas propriedades</a>
+    <section class="property-details-header">
+        <div>
+            <span class="properties-eyebrow">PROPRIEDADE RURAL</span>
+            <h1>@Model.Name</h1>
+            <p>@Model.City, @Model.State, @Model.Country</p>
+        </div>
+        <div class="property-details-actions">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn property-primary-button">Editar</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn property-danger-button">Excluir</a>
+        </div>
+    </section>
+
+    <section class="property-details-card">
+        <h2>Informações gerais</h2>
+        <dl class="property-details-grid">
+            <div><dt>Proprietário</dt><dd>@Model.OwnerName</dd></div>
+            <div><dt>Área total</dt><dd>@Model.TotalAreaHectares.ToString("N2") hectares</dd></div>
+            <div><dt>Cidade</dt><dd>@Model.City</dd></div>
+            <div><dt>Estado</dt><dd>@Model.State</dd></div>
+            <div><dt>País</dt><dd>@Model.Country</dd></div>
+            <div><dt>Data de cadastro</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
+            <div>
+                <dt>Latitude</dt>
+                <dd>@(Model.Latitude?.ToString("F6") ?? "Não informada")</dd>
+            </div>
+            <div>
+                <dt>Longitude</dt>
+                <dd>@(Model.Longitude?.ToString("F6") ?? "Não informada")</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="property-map-card">
+        <div class="property-coordinate-heading">
+            <div>
+                <span class="properties-eyebrow">LOCALIZAÇÃO</span>
+                <h2>Localização da propriedade</h2>
+                <p>Este marcador representa o ponto cadastrado; não indica os limites da fazenda.</p>
+            </div>
+        </div>
+        @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+        {
+            <div id="property-coordinate-map"
+                 class="property-coordinate-map property-coordinate-map-readonly"
+                 role="img"
+                 aria-label="Localização cadastrada de @Model.Name"
+                 data-latitude="@Model.Latitude.Value.ToString(CultureInfo.InvariantCulture)"
+                 data-longitude="@Model.Longitude.Value.ToString(CultureInfo.InvariantCulture)"
+                 data-readonly="true"></div>
+            <p class="property-map-attribution-note">Camada cartográfica © OpenStreetMap. O serviço de mapas recebe a região exibida para carregar os tiles.</p>
+        }
+        else
+        {
+            <div class="property-map-empty">
+                <strong>Localização não cadastrada</strong>
+                <span>Edite a propriedade para marcar o ponto no mapa ou preencher latitude e longitude.</span>
+                <a asp-action="Edit" asp-route-id="@Model.Id">Adicionar localização</a>
+            </div>
+        }
+    </section>
+
+    <section class="property-related-placeholder">
+        <span class="properties-eyebrow">GESTÃO INTEGRADA</span>
+        <h2>Registros desta propriedade</h2>
+        <div class="dashboard-equipment-links">
+            <a class="btn property-secondary-button" asp-controller="Fields" asp-action="Index" asp-route-propertyId="@Model.Id">Talhões</a>
+            <a class="btn property-secondary-button" asp-controller="Tractors" asp-action="Index" asp-route-propertyId="@Model.Id">Tratores</a>
+            <a class="btn property-secondary-button" asp-controller="Implements" asp-action="Index" asp-route-propertyId="@Model.Id">Implementos</a>
+            <a class="btn property-secondary-button" asp-controller="Inventory" asp-action="Index" asp-route-propertyId="@Model.Id">Estoque</a>
+            <a class="btn property-secondary-button" asp-controller="AgriculturalOperations" asp-action="Index" asp-route-propertyId="@Model.Id">Operações</a>
+            <a class="btn property-primary-button" asp-controller="Maps" asp-action="Index" asp-route-propertyId="@Model.Id">Mapa da propriedade</a>
+        </div>
+    </section>
+</div>
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer" />
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"></script>
+    <script src="~/js/property-coordinate-map.js" asp-append-version="true"></script>
+}

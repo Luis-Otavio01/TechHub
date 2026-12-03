@@ -1,0 +1,25 @@
+@model AgroVisionHub.ViewModels.FieldEditViewModel
+@{
+    ViewData["Title"] = "Editar talhão";
+}
+
+<div class="property-form-page">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="property-back-link">&larr; Voltar aos detalhes</a>
+    <span class="properties-eyebrow">GESTÃO AGRÍCOLA</span>
+    <h1>Editar talhão</h1>
+    <p class="property-form-intro">Atualize as informações do talhão. Alterar a propriedade só é permitido entre propriedades da sua conta.</p>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="property-form-card">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_FieldFormFields" model="Model" />
+        <div class="property-form-actions">
+            <button type="submit" class="btn property-primary-button">Salvar alterações</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn property-cancel-button">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

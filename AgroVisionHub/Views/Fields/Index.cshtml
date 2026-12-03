@@ -1,0 +1,91 @@
+@model AgroVisionHub.ViewModels.FieldIndexViewModel
+@{
+    ViewData["Title"] = "Meus talhões";
+}
+
+<section class="properties-page-header">
+    <div>
+        <span class="properties-eyebrow">GESTÃO AGRÍCOLA</span>
+        <h1>Meus talhões</h1>
+        <p>Organize áreas de cultivo e acompanhe suas informações por propriedade.</p>
+    </div>
+    <a class="btn property-primary-button" asp-action="Create">+ Novo talhão</a>
+</section>
+
+@if (TempData["FieldStatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+
+<form asp-action="Index" method="get" class="field-filter-form">
+    <div class="property-form-field">
+        <label asp-for="PropertyId">Propriedade</label>
+        <select asp-for="PropertyId" class="form-select">
+            <option value="">Todas as propriedades</option>
+            @foreach (var property in Model.Properties)
+            {
+                <option value="@property.Id">@property.Name</option>
+            }
+        </select>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="CropType">Cultura</label>
+        <select asp-for="CropType" class="form-select">
+            <option value="">Todas as culturas</option>
+            @foreach (var crop in Model.CropTypes)
+            {
+                <option value="@crop">@crop</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn property-secondary-button">Filtrar</button>
+    <a asp-action="Index" class="property-clear-search">Limpar</a>
+</form>
+
+@if (Model.Fields.Count == 0)
+{
+    <section class="property-empty-state">
+        <div class="property-empty-icon" aria-hidden="true">▦</div>
+        <h2>@(Model.Properties.Count == 0 ? "Cadastre uma propriedade primeiro" : "Nenhum talhão cadastrado")</h2>
+        <p>
+            @(Model.Properties.Count == 0
+                ? "Cada talhão precisa estar vinculado a uma propriedade rural sua."
+                : "Cadastre o primeiro talhão ou ajuste os filtros selecionados.")
+        </p>
+        @if (Model.Properties.Count == 0)
+        {
+            <a class="btn property-primary-button" asp-controller="Properties" asp-action="Create">Cadastrar propriedade</a>
+        }
+        else
+        {
+            <a class="btn property-primary-button" asp-action="Create">Cadastrar talhão</a>
+        }
+    </section>
+}
+else
+{
+    <div class="field-card-grid">
+        @foreach (var field in Model.Fields)
+        {
+            <article class="property-card field-card">
+                <div class="property-card-top">
+                    <span class="property-card-icon" aria-hidden="true">▦</span>
+                    <span class="property-area">@field.AreaHectares.ToString("N2") ha</span>
+                </div>
+                <h2>@field.Name</h2>
+                <p class="property-location">@field.PropertyName · @field.CropType</p>
+                <dl class="field-card-facts">
+                    <div><dt>Código</dt><dd>@field.Code</dd></div>
+                    <div><dt>Solo</dt><dd>@(field.SoilType ?? "Não informado")</dd></div>
+                    <div><dt>Plantio</dt><dd>@(field.PlantingDate?.ToString("dd/MM/yyyy") ?? "Não informado")</dd></div>
+                    <div><dt>Colheita prevista</dt><dd>@(field.ExpectedHarvestDate?.ToString("dd/MM/yyyy") ?? "Não informada")</dd></div>
+                </dl>
+                <div class="property-card-actions">
+                    <a asp-action="Details" asp-route-id="@field.Id" class="btn property-card-primary">Visualizar</a>
+                    <a asp-action="Edit" asp-route-id="@field.Id" class="btn property-card-secondary">Editar</a>
+                    <a asp-action="Delete" asp-route-id="@field.Id" class="property-delete-link">Excluir</a>
+                </div>
+            </article>
+        }
+    </div>
+}

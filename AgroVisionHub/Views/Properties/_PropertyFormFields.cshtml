@@ -1,0 +1,69 @@
+@model AgroVisionHub.ViewModels.PropertyFormViewModel
+
+<div class="property-form-grid">
+    <div class="property-form-field">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" maxlength="150" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="OwnerName"></label>
+        <input asp-for="OwnerName" class="form-control" maxlength="150" />
+        <span asp-validation-for="OwnerName" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="City"></label>
+        <input asp-for="City" class="form-control" maxlength="100" />
+        <span asp-validation-for="City" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="State"></label>
+        <input asp-for="State" class="form-control" maxlength="100" />
+        <span asp-validation-for="State" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="Country"></label>
+        <input asp-for="Country" class="form-control" maxlength="100" />
+        <span asp-validation-for="Country" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="TotalAreaHectares"></label>
+        <input asp-for="TotalAreaHectares" type="number" step="0.01" min="0.01" class="form-control" />
+        <span asp-validation-for="TotalAreaHectares" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="Latitude"></label>
+        <input asp-for="Latitude" id="property-latitude" type="number" step="0.000001" min="-90" max="90" class="form-control" />
+        <span asp-validation-for="Latitude" class="text-danger"></span>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="Longitude"></label>
+        <input asp-for="Longitude" id="property-longitude" type="number" step="0.000001" min="-180" max="180" class="form-control" />
+        <span asp-validation-for="Longitude" class="text-danger"></span>
+    </div>
+    <section class="property-coordinate-section property-form-wide">
+        <div class="property-coordinate-heading">
+            <div>
+                <span class="properties-eyebrow">LOCALIZAÇÃO</span>
+                <h2>Marque a fazenda no mapa</h2>
+                <p>Clique no mapa para posicionar o marcador ou informe as coordenadas acima. O ponto representa a localização da propriedade, não seus limites.</p>
+            </div>
+            <div class="property-map-actions">
+                <button class="property-map-button" type="button" data-use-device-location>Usar localização atual</button>
+                <button class="property-map-button property-map-button-muted" type="button" data-clear-location>Limpar ponto</button>
+            </div>
+        </div>
+        <div id="property-coordinate-map"
+             class="property-coordinate-map"
+             role="application"
+             aria-label="Mapa para marcar a localização da propriedade"
+             data-latitude-input="property-latitude"
+             data-longitude-input="property-longitude"></div>
+        <p class="property-coordinate-status" data-property-coordinate-status role="status">
+            A localização é opcional. Nenhum ponto será salvo até você marcar o mapa ou preencher as coordenadas.
+        </p>
+        <p class="property-map-attribution-note">
+            Mapa base por OpenStreetMap. O serviço de mapas recebe a região exibida para carregar os tiles.
+        </p>
+    </section>
+</div>

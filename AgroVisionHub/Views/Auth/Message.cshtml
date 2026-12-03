@@ -1,0 +1,17 @@
+@model AgroVisionHub.ViewModels.AuthMessageViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = Model.Title;
+}
+
+<span class="eyebrow">AGRO VISION HUB</span>
+<div class="message-mark" aria-hidden="true">&#10003;</div>
+<h2>@Model.Title</h2>
+<p class="auth-intro">@Model.Message</p>
+
+<div class="message-actions">
+    @if (Model.ShowLoginLink)
+    {
+        <a asp-action="Login" class="btn auth-submit">Ir para o login</a>
+    }
+</div>

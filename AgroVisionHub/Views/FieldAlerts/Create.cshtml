@@ -1,0 +1,82 @@
+@model AgroVisionHub.ViewModels.FieldAlertCreateViewModel
+@using AgroVisionHub.Models.Entities
+@{
+    ViewData["Title"] = "Novo alerta de talhão";
+}
+
+<div class="property-form-page">
+    <a asp-action="Index" class="property-back-link">&larr; Alertas de talhões</a>
+    <span class="properties-eyebrow">REGISTRO DE CAMPO</span>
+    <h1>Registrar observação</h1>
+    <p class="property-form-intro">Registre somente o que foi observado pela equipe. Este formulário não gera diagnóstico nem recomendação técnica.</p>
+
+    @if (Model.Fields.Count == 0)
+    {
+        <div class="alert alert-warning">
+            Cadastre um talhão antes de criar um alerta.
+            <a asp-controller="Fields" asp-action="Create">Cadastrar talhão</a>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="property-form-card">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="field-form-grid">
+            <div class="property-form-field field-form-wide">
+                <label asp-for="FieldId"></label>
+                <select asp-for="FieldId" class="form-select">
+                    <option value="">Selecione um talhão</option>
+                    @foreach (var field in Model.Fields)
+                    {
+                        <option value="@field.Id">@field.PropertyName · @field.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="FieldId" class="text-danger"></span>
+            </div>
+            <div class="property-form-field">
+                <label asp-for="Category"></label>
+                <select asp-for="Category" class="form-select">
+                    <option value="">Selecione uma categoria</option>
+                    <option value="@FieldAlertCategory.PestObservation">Pragas ou insetos observados</option>
+                    <option value="@FieldAlertCategory.DiseaseObservation">Sinais de doença observados</option>
+                    <option value="@FieldAlertCategory.WaterStressObservation">Estresse hídrico observado</option>
+                    <option value="@FieldAlertCategory.CropDamage">Danos observados</option>
+                    <option value="@FieldAlertCategory.Other">Outra observação</option>
+                </select>
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
+            <div class="property-form-field">
+                <label asp-for="Severity"></label>
+                <select asp-for="Severity" class="form-select">
+                    <option value="@FieldAlertSeverity.Low">Baixa</option>
+                    <option value="@FieldAlertSeverity.Medium">Média</option>
+                    <option value="@FieldAlertSeverity.High">Alta</option>
+                </select>
+                <span asp-validation-for="Severity" class="text-danger"></span>
+            </div>
+            <div class="property-form-field field-form-wide">
+                <label asp-for="Title"></label>
+                <input asp-for="Title" class="form-control" maxlength="150" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="property-form-field field-form-wide">
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" class="form-control" rows="5" maxlength="2000"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="drone-disclaimer">
+            <strong>Alerta informado manualmente</strong>
+            <span>Depois de salvar, você poderá atribuir um drone ativo da mesma propriedade para organizar uma vistoria. Isso não inicia voo.</span>
+        </div>
+
+        <div class="property-form-actions">
+            <button type="submit" class="btn property-primary-button" disabled="@(Model.Fields.Count == 0)">Salvar alerta</button>
+            <a asp-action="Index" class="btn property-cancel-button">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

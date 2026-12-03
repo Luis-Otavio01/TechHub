@@ -1,0 +1,27 @@
+@model TractorDeleteViewModel
+@{
+    ViewData["Title"] = "Excluir trator";
+}
+
+<div class="property-delete-page">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="property-back-link">&larr; Voltar ao trator</a>
+    <section class="property-delete-card">
+        <span class="property-delete-warning" aria-hidden="true">!</span>
+        <span class="properties-eyebrow">CONFIRMAÇÃO</span>
+        <h1>Excluir trator?</h1>
+        <p>Confirme a exclusão de <strong>@Model.Name</strong>, da propriedade <strong>@Model.PropertyName</strong>.</p>
+        @if (Model.HasHistory)
+        {
+            <p class="property-delete-note">O trator possui associações ou manutenções. O histórico é preservado e impede a exclusão.</p>
+        }
+        else
+        {
+            <p class="property-delete-note">Nenhum registro relacionado será excluído em cascata.</p>
+        }
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="property-delete-actions">
+            <button type="submit" class="btn property-danger-button" disabled="@Model.HasHistory">Sim, excluir</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn property-cancel-button">Cancelar</a>
+        </form>
+    </section>
+</div>

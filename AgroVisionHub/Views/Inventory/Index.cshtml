@@ -1,0 +1,92 @@
+@model InventoryIndexViewModel
+@{
+    ViewData["Title"] = "Estoque agrícola";
+}
+
+<section class="equipment-page-header">
+    <div>
+        <span class="properties-eyebrow">ESTOQUE POR PROPRIEDADE E LOTE</span>
+        <h1>Estoque agrícola</h1>
+        <p>Saldo, validade e histórico são controlados individualmente por lote.</p>
+    </div>
+    <a class="btn property-primary-button" asp-action="Receive">+ Registrar entrada</a>
+</section>
+
+@if (ViewData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+
+<form asp-action="Index" method="get" class="equipment-filter-form">
+    <div class="property-form-field">
+        <label asp-for="PropertyId">Propriedade</label>
+        <select asp-for="PropertyId" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var property in Model.Properties)
+            {
+                if (Model.PropertyId == property.Id)
+                {
+                    <option value="@property.Id" selected>@property.Name</option>
+                }
+                else
+                {
+                    <option value="@property.Id">@property.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="property-form-field">
+        <label asp-for="ProductId">Produto</label>
+        <select asp-for="ProductId" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var product in Model.Products)
+            {
+                if (Model.ProductId == product.Id)
+                {
+                    <option value="@product.Id" selected>@product.Name</option>
+                }
+                else
+                {
+                    <option value="@product.Id">@product.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <label class="equipment-checkbox"><input asp-for="LowStockOnly" /> Somente estoque baixo</label>
+    <label class="equipment-checkbox"><input asp-for="NearExpiryOnly" /> Vencimento em até 30 dias</label>
+    <button class="btn property-secondary-button" type="submit">Filtrar</button>
+</form>
+
+@if (Model.StockLots.Count == 0)
+{
+    <section class="property-empty-state">
+        <h2>Nenhum lote encontrado</h2>
+        <p>Registre uma entrada para iniciar o saldo real de estoque.</p>
+        <a class="btn property-primary-button" asp-action="Receive">Registrar entrada</a>
+    </section>
+}
+else
+{
+    <div class="equipment-history-card">
+        <div class="table-responsive">
+            <table class="table equipment-table">
+                <thead><tr><th>Produto</th><th>Propriedade</th><th>Lote</th><th>Saldo</th><th>Mínimo</th><th>Validade</th><th>Armazenamento</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var lot in Model.StockLots)
+                {
+                    <tr>
+                        <td>@lot.ProductName</td>
+                        <td>@lot.PropertyName</td>
+                        <td>@lot.LotNumber</td>
+                        <td>@lot.AvailableQuantity.ToString("N3") @lot.UnitOfMeasure</td>
+                        <td>@lot.MinimumQuantity.ToString("N3") @lot.UnitOfMeasure</td>
+                        <td>@(lot.ExpiresOn?.ToString("dd/MM/yyyy") ?? "—")</td>
+                        <td>@(lot.StorageLocation ?? "—")</td>
+                        <td><a asp-action="Details" asp-route-id="@lot.Id">Detalhes</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,90 @@
+@model AgriculturalOperationDetailsViewModel
+@using AgroVisionHub.Models.Entities
+@{
+    ViewData["Title"] = "Detalhes da operação";
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">OPERAÇÃO #@Model.Id</p>
+        <h1>Detalhes da operação</h1>
+        <p class="text-muted">@Model.PropertyName · @Model.FieldName · @Model.OperationDate.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Voltar às operações</a>
+</section>
+
+@if (ViewData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+@if (ViewData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning" role="alert">@errorMessage</div>
+}
+
+<div class="details-grid">
+    <section class="card details-card">
+        <h2>Aplicação</h2>
+        <dl>
+            <dt>Situação</dt>
+            <dd>@(Model.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente de confirmação")</dd>
+            <dt>Talhão</dt>
+            <dd>
+                <a asp-controller="Fields" asp-action="Details" asp-route-id="@Model.FieldId">@Model.FieldName</a>
+                · @Model.FieldAreaHectares.ToString("N2") ha cadastrados
+            </dd>
+            <dt>Produto</dt>
+            <dd>@Model.ProductName</dd>
+            <dt>Lote de estoque</dt>
+            <dd>
+                <a asp-controller="Inventory" asp-action="Details" asp-route-id="@Model.StockLotId">@Model.LotNumber</a>
+                · saldo atual @Model.AvailableQuantity.ToString("N2") @Model.UnitOfMeasure
+            </dd>
+            <dt>Quantidade utilizada</dt>
+            <dd>@Model.QuantityUsed.ToString("N2") @Model.UnitOfMeasure</dd>
+            <dt>Área tratada</dt>
+            <dd>@Model.AreaTreatedHectares.ToString("N2") ha</dd>
+            @if (Model.DosePerHectare.HasValue)
+            {
+                <dt>Dose informada</dt>
+                <dd>@Model.DosePerHectare.Value.ToString("N2") @Model.UnitOfMeasure/ha</dd>
+            }
+            <dt>Operador</dt>
+            <dd>@Model.OperatorName</dd>
+            <dt>Trator</dt>
+            <dd>@(Model.TractorName ?? "Não informado")</dd>
+            <dt>Implemento</dt>
+            <dd>@(Model.ImplementName ?? "Não informado")</dd>
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <dt>Observações</dt>
+                <dd>@Model.Notes</dd>
+            }
+            <dt>Criada em</dt>
+            <dd>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            @if (Model.ConfirmedAt.HasValue)
+            {
+                <dt>Confirmada em</dt>
+                <dd>@Model.ConfirmedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            }
+        </dl>
+    </section>
+
+    <aside class="card details-card">
+        <h2>Movimentação de estoque</h2>
+        @if (Model.Status == AgriculturalOperationStatus.Draft)
+        {
+            <p>A operação ainda não alterou o saldo. A confirmação validará novamente o saldo e o vencimento do lote.</p>
+            <form asp-action="Confirm" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-primary">Confirmar operação e registrar saída</button>
+            </form>
+        }
+        else
+        {
+            <p>A saída foi registrada juntamente com a confirmação da operação.</p>
+            <a asp-controller="Inventory" asp-action="Movements" asp-route-lotId="@Model.StockLotId" class="btn btn-outline-secondary">
+                Consultar movimentações do lote
+            </a>
+        }
+    </aside>
+</div>

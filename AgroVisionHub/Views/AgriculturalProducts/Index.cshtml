@@ -1,0 +1,58 @@
+@model AgriculturalProductIndexViewModel
+@{
+    ViewData["Title"] = "Produtos agrícolas";
+}
+
+<section class="equipment-page-header">
+    <div>
+        <span class="properties-eyebrow">CATÁLOGO DO PRODUTOR</span>
+        <h1>Produtos agrícolas</h1>
+        <p>Cadastre insumos para controlar lotes e aplicações por propriedade.</p>
+    </div>
+    <a class="btn property-primary-button" asp-action="Create">+ Novo produto</a>
+</section>
+
+<form asp-action="Index" method="get" class="equipment-filter-form">
+    <div class="property-form-field">
+        <label asp-for="Category">Categoria</label>
+        <select asp-for="Category" asp-items="Html.GetEnumSelectList<ProductCategory>()" class="form-select">
+            <option value="">Todas</option>
+        </select>
+    </div>
+    <button class="btn property-secondary-button" type="submit">Filtrar</button>
+    <a asp-action="Index" class="property-clear-search">Limpar</a>
+</form>
+
+@if (Model.Products.Count == 0)
+{
+    <section class="property-empty-state">
+        <div class="property-empty-icon" aria-hidden="true">+</div>
+        <h2>Nenhum produto cadastrado</h2>
+        <p>Cadastre seus insumos para iniciar o controle de estoque.</p>
+        <a class="btn property-primary-button" asp-action="Create">Cadastrar produto</a>
+    </section>
+}
+else
+{
+    <div class="product-card-grid">
+        @foreach (var product in Model.Products)
+        {
+            <article class="property-card product-card">
+                <div class="property-card-top">
+                    <span class="product-category-badge">@Html.DisplayFor(_ => product.Category)</span>
+                    <span class="property-area">@product.StockLotCount lote(s)</span>
+                </div>
+                <h2 title="@product.Name">@product.Name</h2>
+                <p class="property-location">@(product.Manufacturer ?? "Fabricante não informado")</p>
+                <dl class="product-card-facts">
+                    <div><dt>Unidade</dt><dd>@product.UnitOfMeasure</dd></div>
+                    <div><dt>Princípio ativo</dt><dd>@(product.ActiveIngredient ?? "Não informado")</dd></div>
+                </dl>
+                <div class="property-card-actions">
+                    <a class="btn property-card-primary" asp-action="Details" asp-route-id="@product.Id">Detalhes</a>
+                    <a class="btn property-card-secondary" asp-action="Edit" asp-route-id="@product.Id">Editar</a>
+                </div>
+            </article>
+        }
+    </div>
+}

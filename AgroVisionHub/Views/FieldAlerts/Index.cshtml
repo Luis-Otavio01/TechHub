@@ -1,0 +1,92 @@
+@model AgroVisionHub.ViewModels.FieldAlertIndexViewModel
+@{
+    ViewData["Title"] = "Alertas de talhões";
+}
+
+<div class="field-ops-page">
+    <section class="field-ops-heading">
+        <div>
+            <span class="properties-eyebrow">CENTRAL DE ATENDIMENTO</span>
+            <h1>Alertas de talhões</h1>
+            <p>Registre uma observação feita pela equipe e, se necessário, atribua um drone para organizar uma vistoria.</p>
+        </div>
+        <div class="field-ops-actions">
+            <a class="btn property-secondary-button" asp-controller="Drones" asp-action="Index">Frota de drones</a>
+            <a class="btn property-primary-button" asp-action="Create">Novo alerta</a>
+        </div>
+    </section>
+
+    <div class="field-ops-note" role="note">
+        <strong>Registro manual</strong>
+        <span>Os alertas são informados pelo produtor. Não há detecção automática, diagnóstico agronômico ou recomendação de tratamento.</span>
+    </div>
+
+    @if (TempData["FieldAlertStatusMessage"] is string statusMessage)
+    {
+        <div class="alert alert-success" role="status">@statusMessage</div>
+    }
+
+    <section class="alert-summary-grid" aria-label="Resumo dos alertas">
+        <article class="alert-summary-card alert-summary-open">
+            <span class="alert-summary-label">Aguardando vistoria</span>
+            <strong>@Model.OpenCount</strong>
+            <span>Alertas abertos</span>
+        </article>
+        <article class="alert-summary-card alert-summary-assigned">
+            <span class="alert-summary-label">Em acompanhamento</span>
+            <strong>@Model.AssignedCount</strong>
+            <span>Vistorias atribuídas</span>
+        </article>
+        <article class="alert-summary-card alert-summary-resolved">
+            <span class="alert-summary-label">Histórico</span>
+            <strong>@Model.ResolvedCount</strong>
+            <span>Resolvidos manualmente</span>
+        </article>
+    </section>
+
+    <form asp-action="Index" method="get" class="equipment-filter-form">
+        <div class="property-form-field">
+            <label asp-for="Status">Situação</label>
+            <select asp-for="Status" class="form-select">
+                <option value="">Todas as situações</option>
+                <option value="@FieldAlertStatus.Open">Aberto</option>
+                <option value="@FieldAlertStatus.Assigned">Vistoria atribuída</option>
+                <option value="@FieldAlertStatus.Resolved">Resolvido</option>
+            </select>
+        </div>
+        <button type="submit" class="btn property-secondary-button">Filtrar</button>
+        <a asp-action="Index" class="property-clear-search">Limpar</a>
+    </form>
+
+    @if (Model.Alerts.Count == 0)
+    {
+        <section class="drone-empty-state">
+            <span class="drone-empty-mark" aria-hidden="true">!</span>
+            <span class="properties-eyebrow">SEM ALERTAS</span>
+            <h2>Nenhuma ocorrência registrada</h2>
+            <p>Quando a equipe observar algo em um talhão, registre aqui para manter o histórico e organizar uma possível vistoria.</p>
+            <a class="btn property-primary-button" asp-action="Create">Registrar observação</a>
+        </section>
+    }
+    else
+    {
+        <div class="field-alert-list">
+            @foreach (var alert in Model.Alerts)
+            {
+                var severityClass = $"alert-severity-{alert.Severity.ToString().ToLowerInvariant()}";
+                <a class="field-alert-row" asp-action="Details" asp-route-id="@alert.Id">
+                    <span class="field-alert-severity-mark @severityClass" aria-hidden="true"></span>
+                    <span class="field-alert-main">
+                        <strong>@alert.Title</strong>
+                        <span>@alert.PropertyName <b>·</b> @alert.FieldName <b>·</b> @alert.CategoryLabel</span>
+                    </span>
+                    <span class="field-alert-meta">
+                        <span class="field-alert-status">@alert.StatusLabel</span>
+                        <small>@alert.ReportedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                    </span>
+                    <span class="field-alert-arrow" aria-hidden="true">›</span>
+                </a>
+            }
+        </div>
+    }
+</div>
