@@ -3,7 +3,7 @@
     ViewData["Title"] = "Produtos agrícolas";
 }
 
-<section class="equipment-page-header">
+<section class="equipment-page-header product-index-header">
     <div>
         <span class="properties-eyebrow">CATÁLOGO DO PRODUTOR</span>
         <h1>Produtos agrícolas</h1>
@@ -12,21 +12,28 @@
     <a class="btn property-primary-button" asp-action="Create">+ Novo produto</a>
 </section>
 
-<form asp-action="Index" method="get" class="equipment-filter-form">
+<form asp-action="Index" method="get" class="equipment-filter-form product-index-filters">
     <div class="property-form-field">
         <label asp-for="Category">Categoria</label>
         <select asp-for="Category" asp-items="Html.GetEnumSelectList<ProductCategory>()" class="form-select">
             <option value="">Todas</option>
         </select>
     </div>
-    <button class="btn property-secondary-button" type="submit">Filtrar</button>
-    <a asp-action="Index" class="property-clear-search">Limpar</a>
+    <div class="product-filter-actions">
+        <button class="btn property-secondary-button" type="submit">Filtrar</button>
+        <a asp-action="Index" class="property-clear-search">Limpar</a>
+    </div>
 </form>
 
 @if (Model.Products.Count == 0)
 {
-    <section class="property-empty-state">
-        <div class="property-empty-icon" aria-hidden="true">+</div>
+    <section class="property-empty-state product-empty-state">
+        <div class="property-empty-icon product-empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8 12 3 3 8v8l9 5 9-5V8z" />
+                <path d="m3 8 9 5 9-5M12 13v8" />
+            </svg>
+        </div>
         <h2>Nenhum produto cadastrado</h2>
         <p>Cadastre seus insumos para iniciar o controle de estoque.</p>
         <a class="btn property-primary-button" asp-action="Create">Cadastrar produto</a>

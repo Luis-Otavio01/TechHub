@@ -35,10 +35,7 @@
     }),
   );
 
-  if (!fields.length) {
-    showMessage("Nenhum talhão disponível para os filtros selecionados.");
-    return;
-  }
+  if (!fields.length) return;
 
   if (!window.L) {
     renderFallbackMap(element, fields);
@@ -229,14 +226,6 @@
     const div = document.createElement("div");
     div.textContent = String(value ?? "");
     return div.innerHTML;
-  }
-
-  function showMessage(message) {
-    const errorElement = document.getElementById("farm-map-error");
-    if (errorElement) {
-      errorElement.textContent = message;
-      errorElement.hidden = false;
-    }
   }
 
   function renderFallbackMap(container, fallbackFields) {

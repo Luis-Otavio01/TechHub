@@ -3,7 +3,7 @@
     ViewData["Title"] = "Tratores";
 }
 
-<section class="equipment-page-header">
+<section class="equipment-page-header tractor-index-header">
     <div>
         <span class="properties-eyebrow">FROTA AGRÍCOLA</span>
         <h1>Tratores</h1>
@@ -17,7 +17,7 @@
     <div class="alert alert-success" role="status">@statusMessage</div>
 }
 
-<form asp-action="Index" method="get" class="equipment-filter-form">
+<form asp-action="Index" method="get" class="equipment-filter-form tractor-index-filters">
     <div class="property-form-field">
         <label asp-for="PropertyId">Propriedade</label>
         <select asp-for="PropertyId" class="form-select">
@@ -58,14 +58,22 @@
             <option value="">Todos</option>
         </select>
     </div>
-    <button class="btn property-secondary-button" type="submit">Filtrar</button>
-    <a asp-action="Index" class="property-clear-search">Limpar</a>
+    <div class="tractor-filter-actions">
+        <button class="btn property-secondary-button" type="submit">Filtrar</button>
+        <a asp-action="Index" class="property-clear-search">Limpar</a>
+    </div>
 </form>
 
 @if (Model.Tractors.Count == 0)
 {
-    <section class="property-empty-state">
-        <div class="property-empty-icon" aria-hidden="true">T</div>
+    <section class="property-empty-state tractor-empty-state">
+        <div class="property-empty-icon tractor-empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6.5" cy="16.5" r="3.5" />
+                <circle cx="18" cy="17.5" r="2.5" />
+                <path d="M10 16h5.5M3 13V8h7l2 4h6v3.5M8 8V5h3" />
+            </svg>
+        </div>
         <h2>Nenhum trator encontrado</h2>
         <p>Cadastre um trator ou ajuste os filtros. O cadastro exige uma propriedade sua.</p>
         @if (Model.Properties.Count > 0)

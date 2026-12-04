@@ -3,7 +3,7 @@
     ViewData["Title"] = "Meus talhões";
 }
 
-<section class="properties-page-header">
+<section class="properties-page-header fields-index-header">
     <div>
         <span class="properties-eyebrow">GESTÃO AGRÍCOLA</span>
         <h1>Meus talhões</h1>
@@ -17,7 +17,7 @@
     <div class="alert alert-success" role="status">@statusMessage</div>
 }
 
-<form asp-action="Index" method="get" class="field-filter-form">
+<form asp-action="Index" method="get" class="field-filter-form fields-index-filters">
     <div class="property-form-field">
         <label asp-for="PropertyId">Propriedade</label>
         <select asp-for="PropertyId" class="form-select">
@@ -38,14 +38,23 @@
             }
         </select>
     </div>
-    <button type="submit" class="btn property-secondary-button">Filtrar</button>
-    <a asp-action="Index" class="property-clear-search">Limpar</a>
+    <div class="field-filter-actions">
+        <button type="submit" class="btn property-secondary-button">Filtrar</button>
+        <a asp-action="Index" class="property-clear-search">Limpar</a>
+    </div>
 </form>
 
 @if (Model.Fields.Count == 0)
 {
-    <section class="property-empty-state">
-        <div class="property-empty-icon" aria-hidden="true">▦</div>
+    <section class="property-empty-state fields-index-empty">
+        <div class="property-empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+        </div>
         <h2>@(Model.Properties.Count == 0 ? "Cadastre uma propriedade primeiro" : "Nenhum talhão cadastrado")</h2>
         <p>
             @(Model.Properties.Count == 0

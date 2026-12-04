@@ -3,7 +3,7 @@
     ViewData["Title"] = "Manutenções";
 }
 
-<section class="equipment-page-header">
+<section class="equipment-page-header maintenance-index-header">
     <div>
         <span class="properties-eyebrow">HISTÓRICO DE SERVIÇOS</span>
         <h1>Manutenções</h1>
@@ -12,7 +12,7 @@
     <a class="btn property-primary-button" asp-action="Create">+ Registrar manutenção</a>
 </section>
 
-<form asp-action="Index" method="get" class="equipment-filter-form">
+<form asp-action="Index" method="get" class="equipment-filter-form maintenance-index-filters">
     <div class="property-form-field">
         <label asp-for="PropertyId">Propriedade</label>
         <select asp-for="PropertyId" class="form-select">
@@ -42,14 +42,20 @@
             <option value="">Todos</option>
         </select>
     </div>
-    <button class="btn property-secondary-button" type="submit">Filtrar</button>
-    <a asp-action="Index" class="property-clear-search">Limpar</a>
+    <div class="maintenance-filter-actions">
+        <button class="btn property-secondary-button" type="submit">Filtrar</button>
+        <a asp-action="Index" class="property-clear-search">Limpar</a>
+    </div>
 </form>
 
 @if (Model.Maintenances.Count == 0)
 {
-    <section class="property-empty-state">
-        <div class="property-empty-icon" aria-hidden="true">M</div>
+    <section class="property-empty-state maintenance-empty-state">
+        <div class="property-empty-icon maintenance-empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z" />
+            </svg>
+        </div>
         <h2>Nenhuma manutenção cadastrada</h2>
         <p>Registre serviços executados para manter o histórico real dos equipamentos.</p>
         <a class="btn property-primary-button" asp-action="Create">Registrar manutenção</a>

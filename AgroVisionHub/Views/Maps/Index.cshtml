@@ -58,7 +58,14 @@
          aria-label="Mapa com as propriedades e talhões com coordenadas cadastradas"
          data-properties="@JsonSerializer.Serialize(Model.PropertyFeatures)"
          data-fields="@JsonSerializer.Serialize(Model.FieldFeatures)"></div>
-    <div id="farm-map-error" class="alert alert-info" role="status" hidden></div>
+    @if (Model.FieldFeatures.Count == 0)
+    {
+        <div class="farm-map-empty" role="status">
+            <h2>Nenhuma área mapeada ainda</h2>
+            <p>Cadastre uma propriedade e seus talhões para visualizá-los aqui.</p>
+            <a class="btn btn-primary" asp-controller="Properties" asp-action="Create">Cadastrar propriedade</a>
+        </div>
+    }
     <p class="field-help">Visualização local da propriedade: os polígonos e informações exibidos vêm do cadastro da fazenda.</p>
 </section>
 

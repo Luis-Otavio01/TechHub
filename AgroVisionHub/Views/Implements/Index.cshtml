@@ -3,7 +3,7 @@
     ViewData["Title"] = "Implementos";
 }
 
-<section class="equipment-page-header">
+<section class="equipment-page-header implement-index-header">
     <div>
         <span class="properties-eyebrow">FROTA AGRÍCOLA</span>
         <h1>Implementos</h1>
@@ -17,7 +17,7 @@
     <div class="alert alert-success" role="status">@statusMessage</div>
 }
 
-<form asp-action="Index" method="get" class="equipment-filter-form">
+<form asp-action="Index" method="get" class="equipment-filter-form implement-index-filters">
     <div class="property-form-field">
         <label asp-for="PropertyId">Propriedade</label>
         <select asp-for="PropertyId" class="form-select">
@@ -58,14 +58,22 @@
             <option value="">Todos</option>
         </select>
     </div>
-    <button class="btn property-secondary-button" type="submit">Filtrar</button>
-    <a asp-action="Index" class="property-clear-search">Limpar</a>
+    <div class="implement-filter-actions">
+        <button class="btn property-secondary-button" type="submit">Filtrar</button>
+        <a asp-action="Index" class="property-clear-search">Limpar</a>
+    </div>
 </form>
 
 @if (Model.Implements.Count == 0)
 {
-    <section class="property-empty-state">
-        <div class="property-empty-icon" aria-hidden="true">I</div>
+    <section class="property-empty-state implement-empty-state">
+        <div class="property-empty-icon implement-empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18" />
+                <path d="M6 6v7M12 6v7M18 6v7" />
+                <path d="m6 13-1.5 5M12 13l-1.5 5M18 13l-1.5 5" />
+            </svg>
+        </div>
         <h2>Nenhum implemento encontrado</h2>
         <p>Cadastre um implemento ou ajuste os filtros. Categorias e fabricantes são informados pelo produtor.</p>
         @if (Model.Properties.Count > 0)

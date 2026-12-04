@@ -31,13 +31,21 @@ body {
 }
 
 :root {
-  --app-forest: #123425;
-  --app-forest-deep: #0c281c;
-  --app-lime: #b7ed43;
-  --app-ink: #17241c;
-  --app-muted: #748077;
-  --app-border: #e4eae5;
-  --app-page: #f5f7f5;
+  --green-900: #0f2a1c;
+  --green-700: #1f5a33;
+  --green-600: #2f7d32;
+  --lime-400: #b6ec47;
+  --ink: #14231a;
+  --muted: #5b6b61;
+  --line: #e4ebe6;
+  --bg: #f4f7f4;
+  --app-forest: var(--green-700);
+  --app-forest-deep: var(--green-900);
+  --app-lime: var(--lime-400);
+  --app-ink: var(--ink);
+  --app-muted: var(--muted);
+  --app-border: var(--line);
+  --app-page: var(--bg);
 }
 
 body.app-body,
@@ -46,6 +54,7 @@ body.public-body {
   margin: 0;
   background: var(--app-page);
   color: var(--app-ink);
+  font-family: "Inter", system-ui, sans-serif;
 }
 
 body.app-body {
@@ -183,21 +192,11 @@ body.app-body {
 }
 
 .sidebar-link.is-active {
-  border-color: rgba(183, 237, 67, 0.17);
-  background: linear-gradient(90deg, rgba(183, 237, 67, 0.17), rgba(183, 237, 67, 0.06));
+  border-color: rgba(182, 236, 71, 0.35);
+  background: rgba(182, 236, 71, 0.12);
   color: #efffcf;
   font-weight: 700;
-}
-
-.sidebar-link.is-active::before {
-  position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: -3px;
-  width: 3px;
-  border-radius: 4px;
-  background: var(--app-lime);
-  content: "";
+  box-shadow: inset 3px 0 0 var(--lime-400);
 }
 
 .sidebar-bottom {

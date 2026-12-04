@@ -6,6 +6,33 @@
         return;
     }
 
+    const propertyForm = element.closest("form");
+    if (propertyForm) {
+        propertyForm.addEventListener("invalid", event => {
+            const control = event.target;
+            if (!(control instanceof HTMLInputElement
+                || control instanceof HTMLSelectElement
+                || control instanceof HTMLTextAreaElement)
+                || control.validity.customError) {
+                return;
+            }
+
+            control.setCustomValidity(getValidationMessage(control));
+        }, true);
+
+        const clearCustomValidity = event => {
+            const control = event.target;
+            if (control instanceof HTMLInputElement
+                || control instanceof HTMLSelectElement
+                || control instanceof HTMLTextAreaElement) {
+                control.setCustomValidity("");
+            }
+        };
+
+        propertyForm.addEventListener("input", clearCustomValidity);
+        propertyForm.addEventListener("change", clearCustomValidity);
+    }
+
     if (!window.L) {
         showStatus("O mapa não carregou. Você ainda pode preencher latitude e longitude manualmente.");
         return;
@@ -23,7 +50,7 @@
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
-    map.fitWorld({ animate: false });
+    map.setView([-14.235, -51.9253], 4, { animate: false });
 
     if (coordinate) {
         setMarker(coordinate.latitude, coordinate.longitude);
@@ -161,5 +188,58 @@
         if (status) {
             status.textContent = message;
         }
+    }
+
+    function getValidationMessage(control) {
+        const label = Array.from(propertyForm.querySelectorAll("label"))
+            .find(item => item.htmlFor === control.id)?.textContent.trim();
+        const fieldName = label
+            ? label.replace(/:$/, "").toLocaleLowerCase("pt-BR")
+            : "este campo";
+
+        if (control.validity.valueMissing) {
+            return control instanceof HTMLSelectElement
+                ? `Selecione ${fieldName}.`
+                : `Informe ${fieldName}.`;
+        }
+        if (control.validity.badInput) {
+            return "Informe um número válido.";
+        }
+        if (control.validity.rangeUnderflow) {
+            return `Informe um valor maior ou igual a ${formatNumber(control.min)}.`;
+        }
+        if (control.validity.rangeOverflow) {
+            return `Informe um valor menor ou igual a ${formatNumber(control.max)}.`;
+        }
+        if (control.validity.stepMismatch) {
+            return `Informe um valor válido para ${fieldName}.`;
+        }
+        if (control.validity.typeMismatch) {
+            if (control.type === "email") {
+                return "Informe um endereço de e-mail válido.";
+            }
+            if (control.type === "url") {
+                return "Informe um endereço válido.";
+            }
+            return `Informe um valor válido para ${fieldName}.`;
+        }
+        if (control.validity.patternMismatch) {
+            return `O formato informado para ${fieldName} é inválido.`;
+        }
+        if (control.validity.tooLong) {
+            return `Use no máximo ${control.maxLength} caracteres.`;
+        }
+        if (control.validity.tooShort) {
+            return `Use pelo menos ${control.minLength} caracteres.`;
+        }
+
+        return `Verifique o valor informado para ${fieldName}.`;
+    }
+
+    function formatNumber(value) {
+        const number = Number(value);
+        return Number.isFinite(number)
+            ? new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 20 }).format(number)
+            : value;
     }
 })();
