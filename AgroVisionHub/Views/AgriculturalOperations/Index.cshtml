@@ -4,112 +4,123 @@
     ViewData["Title"] = "Operações agrícolas";
 }
 
-<section class="page-header">
-    <div>
-        <p class="eyebrow">REGISTROS DA PRODUÇÃO</p>
-        <h1>Operações agrícolas</h1>
-        <p class="text-muted">Consulte as aplicações e operações vinculadas aos seus talhões.</p>
-    </div>
-    <div class="d-flex gap-2">
-        <a asp-controller="Reports" asp-action="Operations" class="btn btn-outline-primary">Relatórios</a>
-        <a asp-action="Create" class="btn btn-primary">Registrar operação</a>
-    </div>
-</section>
+<div class="operations-index-page">
+    <header class="page-header operations-index-header">
+        <div>
+            <p class="eyebrow">REGISTROS DA PRODUÇÃO</p>
+            <h1>Operações agrícolas</h1>
+            <p class="page-sub">Consulte as aplicações e operações vinculadas aos seus talhões.</p>
+        </div>
+        <div class="header-actions">
+            <a asp-controller="Reports" asp-action="Operations" class="btn operations-button-secondary">Relatórios</a>
+            <a asp-action="Create" class="btn btn-primary">+ Registrar operação</a>
+        </div>
+    </header>
 
-@if (ViewData["StatusMessage"] is string statusMessage)
-{
-    <div class="alert alert-success" role="status">@statusMessage</div>
-}
-@if (ViewData["ErrorMessage"] is string errorMessage)
-{
-    <div class="alert alert-warning" role="alert">@errorMessage</div>
-}
+    @if (ViewData["StatusMessage"] is string statusMessage)
+    {
+        <div class="alert alert-success" role="status">@statusMessage</div>
+    }
+    @if (ViewData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-warning" role="alert">@errorMessage</div>
+    }
 
-<form asp-action="Index" method="get" class="filter-panel">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="form-grid">
-        <div class="form-field">
-            <label asp-for="PropertyId">Propriedade</label>
-            <select asp-for="PropertyId" class="form-select">
-                <option value="">Todas</option>
-                @foreach (var property in Model.Properties)
-                {
-                    <option value="@property.Id">@property.Name</option>
-                }
-            </select>
+    <form asp-action="Index" method="get" class="filter-panel operations-index-filters">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="operations-filter-fields">
+            <div class="form-field">
+                <label asp-for="PropertyId">Propriedade</label>
+                <select asp-for="PropertyId" class="form-select">
+                    <option value="">Todas</option>
+                    @foreach (var property in Model.Properties)
+                    {
+                        <option value="@property.Id">@property.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <label asp-for="FieldId">Talhão</label>
+                <select asp-for="FieldId" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var field in Model.Fields)
+                    {
+                        <option value="@field.Id">@field.Name · @field.PropertyName</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <label asp-for="ProductId">Produto</label>
+                <select asp-for="ProductId" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var product in Model.Products)
+                    {
+                        <option value="@product.Id">@product.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <label asp-for="Status">Situação</label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<AgriculturalOperationStatus>()" class="form-select">
+                    <option value="">Todas</option>
+                </select>
+            </div>
         </div>
-        <div class="form-field">
-            <label asp-for="FieldId">Talhão</label>
-            <select asp-for="FieldId" class="form-select">
-                <option value="">Todos</option>
-                @foreach (var field in Model.Fields)
-                {
-                    <option value="@field.Id">@field.Name · @field.PropertyName</option>
-                }
-            </select>
+        <div class="operations-filter-actions">
+            <button type="submit" class="btn operations-button-secondary">Filtrar</button>
+            <a asp-action="Index" class="btn operations-clear-filters">Limpar</a>
         </div>
-        <div class="form-field">
-            <label asp-for="ProductId">Produto</label>
-            <select asp-for="ProductId" class="form-select">
-                <option value="">Todos</option>
-                @foreach (var product in Model.Products)
-                {
-                    <option value="@product.Id">@product.Name</option>
-                }
-            </select>
-        </div>
-        <div class="form-field">
-            <label asp-for="Status">Situação</label>
-            <select asp-for="Status" asp-items="Html.GetEnumSelectList<AgriculturalOperationStatus>()" class="form-select">
-                <option value="">Todas</option>
-            </select>
-        </div>
-    </div>
-    <div class="form-actions">
-        <button type="submit" class="btn btn-secondary">Filtrar</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
-    </div>
-</form>
+    </form>
 
-<div class="table-responsive card">
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Data</th>
-                <th>Propriedade / Talhão</th>
-                <th>Produto</th>
-                <th>Quantidade</th>
-                <th>Área tratada</th>
-                <th>Operador</th>
-                <th>Situação</th>
-                <th><span class="visually-hidden">Ações</span></th>
-            </tr>
-        </thead>
-        <tbody>
+    <section class="table-card operations-table-card" aria-label="Lista de operações agrícolas">
+        <div class="table-scroll">
+            <table class="table operations-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Propriedade / Talhão</th>
+                        <th>Produto</th>
+                        <th class="num">Quantidade</th>
+                        <th class="num">Área tratada</th>
+                        <th>Operador</th>
+                        <th>Situação</th>
+                        <th><span class="visually-hidden">Ações</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var operation in Model.Operations)
+                {
+                    <tr>
+                        <td>@operation.OperationDate.ToString("dd/MM/yyyy")</td>
+                        <td>@operation.PropertyName<br /><span class="operation-field-name">@operation.FieldName</span></td>
+                        <td>@operation.ProductName</td>
+                        <td class="num">@operation.QuantityUsed.ToString("N2") @operation.UnitOfMeasure</td>
+                        <td class="num">@operation.AreaTreatedHectares.ToString("N2") ha</td>
+                        <td>@operation.OperatorName</td>
+                        <td>
+                            <span class="operation-status-badge @(operation.Status == AgriculturalOperationStatus.Confirmed ? "operation-status-ok" : "operation-status-pending")">
+                                @(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")
+                            </span>
+                        </td>
+                        <td><a asp-action="Details" asp-route-id="@operation.Id" class="btn btn-sm operations-details-link">Detalhes</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
         @if (Model.Operations.Count == 0)
         {
-            <tr><td colspan="8" class="empty-state">Nenhuma operação corresponde aos filtros.</td></tr>
+            <div class="table-empty">
+                <div class="empty-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18" />
+                        <path d="m7 15 4-4 3 3 5-6" />
+                    </svg>
+                </div>
+                <h2>Nenhuma operação encontrada</h2>
+                <p>Nenhuma operação corresponde aos filtros. Registre uma nova ou ajuste a busca.</p>
+                <a asp-action="Create" class="btn btn-primary">Registrar operação</a>
+            </div>
         }
-        else
-        {
-            @foreach (var operation in Model.Operations)
-            {
-                <tr>
-                    <td>@operation.OperationDate.ToString("dd/MM/yyyy HH:mm")</td>
-                    <td>@operation.PropertyName<br /><span class="text-muted">@operation.FieldName</span></td>
-                    <td>@operation.ProductName</td>
-                    <td>@operation.QuantityUsed.ToString("N2") @operation.UnitOfMeasure</td>
-                    <td>@operation.AreaTreatedHectares.ToString("N2") ha</td>
-                    <td>@operation.OperatorName</td>
-                    <td>
-                        <span class="status-badge @(operation.Status == AgriculturalOperationStatus.Confirmed ? "status-active" : "status-pending")">
-                            @(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")
-                        </span>
-                    </td>
-                    <td><a asp-action="Details" asp-route-id="@operation.Id" class="btn btn-sm btn-outline-secondary">Detalhes</a></td>
-                </tr>
-            }
-        }
-        </tbody>
-    </table>
+    </section>
 </div>

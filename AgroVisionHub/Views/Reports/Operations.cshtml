@@ -1,110 +1,159 @@
 @model AgriculturalOperationsReportViewModel
+@using AgroVisionHub.Models.Entities
 @{
     ViewData["Title"] = "Relatório de operações";
 }
 
-<section class="page-header">
-    <div>
-        <p class="eyebrow">RELATÓRIOS</p>
-        <h1>Operações agrícolas</h1>
-        <p class="text-muted">Consulte e exporte somente os registros das suas propriedades.</p>
-    </div>
-</section>
+<div class="operations-report-page">
+    <header class="page-header operations-report-header">
+        <div>
+            <p class="eyebrow">RELATÓRIOS</p>
+            <h1>Relatório de operações</h1>
+            <p class="page-sub">Consulte e exporte somente os registros das suas propriedades.</p>
+        </div>
+    </header>
 
-<form asp-action="Operations" method="get" class="filter-panel">
-    <div class="form-grid">
-        <div class="form-field">
-            <label asp-for="PropertyId">Propriedade</label>
-            <select asp-for="PropertyId" class="form-select">
-                <option value="">Todas</option>
-                @foreach (var property in Model.Properties)
+    <form asp-action="Operations" method="get" class="filter-panel operations-report-filters">
+        <div class="operations-report-filter-fields">
+            <div class="form-field">
+                <label asp-for="PropertyId">Propriedade</label>
+                <select asp-for="PropertyId" class="form-select">
+                    <option value="">Todas</option>
+                    @foreach (var property in Model.Properties)
+                    {
+                        <option value="@property.Id">@property.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <label asp-for="FieldId">Talhão</label>
+                <select asp-for="FieldId" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var field in Model.Fields)
+                    {
+                        <option value="@field.Id">@field.Name · @field.PropertyName</option>
+                    }
+                </select>
+            </div>
+            <div class="form-field">
+                <label asp-for="StartDate">Data inicial</label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+            </div>
+            <div class="form-field">
+                <label asp-for="EndDate">Data final</label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+            </div>
+        </div>
+        <div class="operations-report-filter-actions">
+            <button type="submit" class="btn operations-report-button">Filtrar</button>
+            <a asp-action="Operations" class="btn operations-report-clear">Limpar</a>
+        </div>
+    </form>
+
+    @if (Model.RecordLimitExceeded)
+    {
+        <div class="alert alert-warning" role="status">
+            O resultado excede 10.000 registros. Aplique filtros antes de exportar.
+        </div>
+    }
+
+    <div class="operations-report-export-bar">
+        <span class="operations-report-count">
+            <b>@Model.Operations.Count.ToString("N0")@(Model.RecordLimitExceeded ? "+" : "")</b>
+            registros encontrados
+        </span>
+        <div class="operations-report-export-actions">
+            @if (Model.RecordLimitExceeded)
+            {
+                <button class="btn operations-report-button" type="button" disabled aria-disabled="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16" />
+                    </svg>
+                    Baixar CSV
+                </button>
+                <button class="btn operations-report-button" type="button" disabled aria-disabled="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z" />
+                    </svg>
+                    Imprimir / PDF
+                </button>
+            }
+            else
+            {
+                <a asp-action="OperationsCsv"
+                   asp-route-propertyId="@Model.PropertyId"
+                   asp-route-fieldId="@Model.FieldId"
+                   asp-route-startDate="@Model.StartDate"
+                   asp-route-endDate="@Model.EndDate"
+                   class="btn operations-report-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16" />
+                    </svg>
+                    Baixar CSV
+                </a>
+                <a asp-action="OperationsPrint"
+                   asp-route-propertyId="@Model.PropertyId"
+                   asp-route-fieldId="@Model.FieldId"
+                   asp-route-startDate="@Model.StartDate"
+                   asp-route-endDate="@Model.EndDate"
+                   class="btn operations-report-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z" />
+                    </svg>
+                    Imprimir / PDF
+                </a>
+            }
+        </div>
+    </div>
+
+    <section class="table-card operations-report-table-card" aria-label="Registros do relatório">
+        <div class="table-scroll">
+            <table class="table operations-report-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Propriedade / Talhão</th>
+                        <th>Produto / Lote</th>
+                        <th class="num">Quantidade</th>
+                        <th class="num">Área tratada</th>
+                        <th>Equipamento</th>
+                        <th>Operador</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var operation in Model.Operations)
                 {
-                    <option value="@property.Id">@property.Name</option>
+                    <tr>
+                        <td>@operation.OperationDate.ToString("d")</td>
+                        <td>@operation.PropertyName<br /><span class="operations-report-muted">@operation.FieldName</span></td>
+                        <td>@operation.ProductName<br /><span class="operations-report-muted">Lote @operation.LotNumber</span></td>
+                        <td class="num">@operation.QuantityUsed.ToString("N3") @operation.UnitOfMeasure</td>
+                        <td class="num">@operation.AreaTreatedHectares.ToString("N3") ha</td>
+                        <td>@(operation.TractorName ?? "—") / @(operation.ImplementName ?? "—")</td>
+                        <td>@operation.OperatorName</td>
+                        <td>
+                            <span class="operations-report-badge @(operation.Status == AgriculturalOperationStatus.Confirmed ? "operations-report-badge-ok" : "operations-report-badge-pending")">
+                                @(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")
+                            </span>
+                        </td>
+                    </tr>
                 }
-            </select>
+                </tbody>
+            </table>
         </div>
-        <div class="form-field">
-            <label asp-for="FieldId">Talhão</label>
-            <select asp-for="FieldId" class="form-select">
-                <option value="">Todos</option>
-                @foreach (var field in Model.Fields)
-                {
-                    <option value="@field.Id">@field.Name · @field.PropertyName</option>
-                }
-            </select>
-        </div>
-        <div class="form-field">
-            <label asp-for="StartDate">Data inicial</label>
-            <input asp-for="StartDate" class="form-control" />
-        </div>
-        <div class="form-field">
-            <label asp-for="EndDate">Data final</label>
-            <input asp-for="EndDate" class="form-control" />
-        </div>
-    </div>
-    <div class="form-actions">
-        <button type="submit" class="btn btn-secondary">Filtrar</button>
-        <a asp-action="Operations" class="btn btn-outline-secondary">Limpar</a>
-        @if (!Model.RecordLimitExceeded)
-        {
-            <a asp-action="OperationsCsv"
-               asp-route-propertyId="@Model.PropertyId"
-               asp-route-fieldId="@Model.FieldId"
-               asp-route-startDate="@Model.StartDate"
-               asp-route-endDate="@Model.EndDate"
-               class="btn btn-primary">Baixar CSV</a>
-            <a asp-action="OperationsPrint"
-               asp-route-propertyId="@Model.PropertyId"
-               asp-route-fieldId="@Model.FieldId"
-               asp-route-startDate="@Model.StartDate"
-               asp-route-endDate="@Model.EndDate"
-               class="btn btn-outline-primary">Versão para impressão / PDF</a>
-        }
-    </div>
-</form>
-
-@if (Model.RecordLimitExceeded)
-{
-    <div class="alert alert-warning" role="status">
-        O resultado excede 10.000 registros. Aplique filtros antes de exportar.
-    </div>
-}
-
-<div class="table-responsive card">
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Data</th>
-                <th>Propriedade / Talhão</th>
-                <th>Produto / Lote</th>
-                <th>Quantidade</th>
-                <th>Área tratada</th>
-                <th>Equipamento</th>
-                <th>Operador</th>
-                <th>Situação</th>
-            </tr>
-        </thead>
-        <tbody>
         @if (Model.Operations.Count == 0)
         {
-            <tr><td colspan="8" class="empty-state">Nenhuma operação corresponde aos filtros.</td></tr>
+            <div class="table-empty">
+                <div class="empty-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 3v5h5M9 13h6M9 17h6" />
+                    </svg>
+                </div>
+                <h2>Nenhum registro para exportar</h2>
+                <p>Nenhuma operação corresponde aos filtros. Ajuste o período ou a propriedade.</p>
+            </div>
         }
-        else
-        {
-            @foreach (var operation in Model.Operations)
-            {
-                <tr>
-                    <td>@operation.OperationDate.ToString("d")</td>
-                    <td>@operation.PropertyName<br /><span class="text-muted">@operation.FieldName</span></td>
-                    <td>@operation.ProductName<br /><span class="text-muted">Lote @operation.LotNumber</span></td>
-                    <td>@operation.QuantityUsed.ToString("N3") @operation.UnitOfMeasure</td>
-                    <td>@operation.AreaTreatedHectares.ToString("N3") ha</td>
-                    <td>@(operation.TractorName ?? "—") / @(operation.ImplementName ?? "—")</td>
-                    <td>@operation.OperatorName</td>
-                    <td>@(operation.Status == AgriculturalOperationStatus.Confirmed ? "Confirmada" : "Pendente")</td>
-                </tr>
-            }
-        }
-        </tbody>
-    </table>
+    </section>
 </div>

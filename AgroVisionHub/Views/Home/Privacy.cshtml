@@ -1,11 +1,11 @@
-﻿@{
+@{
     ViewData["Title"] = "Privacidade e dados";
 }
 
-<article class="privacy-page">
+<article class="legal privacy-page">
     <header>
-        <p class="properties-eyebrow">AGRO VISION HUB</p>
-        <h1>@ViewData["Title"]</h1>
+        <span class="eyebrow">Agro Vision Hub</span>
+        <h1 class="page-title">@ViewData["Title"]</h1>
         <p class="lead">
             Este aviso descreve, em termos técnicos, os dados tratados pelas funcionalidades
             disponíveis nesta aplicação. Ele não substitui a política jurídica do controlador.
@@ -26,9 +26,9 @@
         <h2>Finalidades e funcionamento</h2>
         <p>
             Os dados são usados para autenticar usuários e enviar mensagens de recuperação
-            de senha quando o SMTP estiver configurado, e fornecer
-            as ferramentas de gestão agrícola. O acesso aos registros é limitado ao produtor
-            autenticado e às propriedades sob sua responsabilidade.
+            de senha quando o SMTP estiver configurado, e fornecer as ferramentas de gestão
+            agrícola. O acesso aos registros é limitado ao produtor autenticado e às
+            propriedades sob sua responsabilidade.
         </p>
         <p>
             Os mapas usam tiles do OpenStreetMap; o serviço recebe a região exibida para
@@ -57,10 +57,17 @@
         </p>
     </section>
 
-    <aside class="alert alert-warning" role="note">
-        <strong>Revisão necessária antes da produção:</strong>
-        identifique o controlador e seu canal de contato, documente bases legais, retenção,
-        compartilhamento com hospedagem e SMTP e procedimentos para atender solicitações.
-        Este texto não declara conformidade legal nem substitui revisão especializada.
+    <aside class="notice warn" role="note">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 2.5 20h19L12 3z" />
+            <path d="M12 10v4M12 17h.01" />
+        </svg>
+        <p>
+            <b>Revisão necessária antes da produção:</b>
+            identifique o controlador e seu canal de contato, documente bases legais,
+            retenção, compartilhamento com hospedagem e SMTP e procedimentos para atender
+            solicitações. Este texto não declara conformidade legal nem substitui revisão
+            especializada.
+        </p>
     </aside>
 </article>

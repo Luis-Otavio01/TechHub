@@ -32,7 +32,7 @@
         ? accountName[..1].ToUpperInvariant()
         : "P";
 }
-<body class="@(isAuthenticated ? "app-body" : "public-body")">
+<body class="@(isAuthenticated ? "app-body" : "public-body") @(currentController == "Reports" ? "reports-page" : "")">
     @if (isAuthenticated)
     {
         <div class="app-shell" data-app-shell>
