@@ -3,19 +3,23 @@
     ViewData["Title"] = "Novo implemento";
 }
 
-<div class="property-form-page">
-    <a asp-action="Index" class="property-back-link">&larr; Implementos</a>
-    <span class="properties-eyebrow">FROTA AGRÍCOLA</span>
-    <h1>Novo implemento</h1>
-    <p class="property-form-intro">Informe livremente a categoria, o fabricante e o modelo do implemento.</p>
+<div class="property-form-page detail">
+    <a asp-action="Index" class="property-back-link back-link">&larr; Implementos</a>
+    <header class="page-header">
+        <div>
+            <span class="eyebrow">Frota agrícola</span>
+            <h1 class="page-title">Novo implemento</h1>
+            <p class="page-sub">Informe livremente a categoria, o fabricante e o modelo do implemento.</p>
+        </div>
+    </header>
     @if (ViewBag.Properties.Count == 0)
     {
         <div class="alert alert-warning">Cadastre uma propriedade antes de incluir um implemento. <a asp-controller="Properties" asp-action="Create">Cadastrar propriedade</a></div>
     }
-    <form asp-action="Create" method="post" class="property-form-card">
+    <form asp-action="Create" method="post" class="property-form-card form-card">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <partial name="_ImplementFormFields" model="Model" />
-        <div class="property-form-actions">
+        <div class="property-form-actions form-actions">
             <button type="submit" class="btn property-primary-button" disabled="@(ViewBag.Properties.Count == 0)">Salvar implemento</button>
             <a asp-action="Index" class="btn property-cancel-button">Cancelar</a>
         </div>

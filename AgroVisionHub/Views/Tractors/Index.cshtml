@@ -93,7 +93,13 @@ else
         {
             <article class="property-card equipment-card">
                 <div class="property-card-top">
-                    <span class="property-card-icon" aria-hidden="true">T</span>
+                    <span class="property-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="23" r="5" />
+                            <circle cx="25" cy="24" r="3" />
+                            <path d="M4 21v-7h10l4 7h7v3M14 14V9h6l4 7h3M7 14V9h7M14 9V7h5v2" />
+                        </svg>
+                    </span>
                     <span class="equipment-status">@Html.DisplayFor(_ => tractor.Status)</span>
                 </div>
                 <h2>@tractor.Name</h2>
@@ -104,10 +110,10 @@ else
                     <div><dt>Horímetro</dt><dd>@tractor.CurrentHourMeter.ToString("N1") h</dd></div>
                     <div><dt>Número de série</dt><dd>@(tractor.SerialNumber ?? "Não informado")</dd></div>
                 </dl>
-                <div class="property-card-actions">
+                <div class="card-actions property-card-actions">
                     <a asp-action="Details" asp-route-id="@tractor.Id" class="btn property-card-primary">Detalhes</a>
                     <a asp-action="Edit" asp-route-id="@tractor.Id" class="btn property-card-secondary">Editar</a>
-                    <a asp-action="Delete" asp-route-id="@tractor.Id" class="property-delete-link">Excluir</a>
+                    <a asp-action="Delete" asp-route-id="@tractor.Id" class="btn btn-danger property-delete-link">Excluir</a>
                 </div>
             </article>
         }

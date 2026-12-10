@@ -4,11 +4,15 @@
     ViewData["Title"] = "Cadastrar drone";
 }
 
-<div class="property-form-page drone-form-page">
-    <a asp-action="Index" class="property-back-link">&larr; Central de drones</a>
-    <span class="properties-eyebrow">FROTA AÉREA</span>
-    <h1>Cadastrar drone</h1>
-    <p class="property-form-intro">Registre um equipamento real e vincule-o a uma propriedade sua. Não são solicitados dados de voo ou localização.</p>
+<div class="property-form-page detail drone-form-page">
+    <a asp-action="Index" class="property-back-link back-link">&larr; Central de drones</a>
+    <header class="page-header">
+        <div>
+            <span class="eyebrow">Frota aérea</span>
+            <h1 class="page-title">Cadastrar drone</h1>
+            <p class="page-sub">Registre um equipamento real e vincule-o a uma propriedade sua. Não são solicitados dados de voo ou localização.</p>
+        </div>
+    </header>
 
     @if (Model.Properties.Count == 0)
     {
@@ -18,61 +22,82 @@
         </div>
     }
 
-    <form asp-action="Create" method="post" class="property-form-card">
+    <form asp-action="Create" method="post" class="property-form-card form-card">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <div class="field-form-grid">
-            <div class="property-form-field">
-                <label asp-for="PropertyId"></label>
-                <select asp-for="PropertyId" class="form-select">
-                    <option value="">Selecione uma propriedade</option>
-                    @foreach (var property in Model.Properties)
-                    {
-                        <option value="@property.Id">@property.Name</option>
-                    }
-                </select>
-                <span asp-validation-for="PropertyId" class="text-danger"></span>
+        <section class="form-section">
+            <span class="eyebrow">Identificação</span>
+            <h3>Vínculo e nome</h3>
+            <div class="grid-2">
+                <div class="property-form-field field">
+                    <label asp-for="PropertyId"></label>
+                    <select asp-for="PropertyId" class="form-select">
+                        <option value="">Selecione uma propriedade</option>
+                        @foreach (var property in Model.Properties)
+                        {
+                            <option value="@property.Id">@property.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="PropertyId" class="text-danger"></span>
+                </div>
+                <div class="property-form-field field">
+                    <label asp-for="Name"></label>
+                    <input asp-for="Name" class="form-control" autocomplete="off" placeholder="Ex.: Drone 01" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
             </div>
-            <div class="property-form-field">
-                <label asp-for="Name"></label>
-                <input asp-for="Name" class="form-control" autocomplete="off" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+        </section>
+
+        <section class="form-section">
+            <span class="eyebrow">Equipamento</span>
+            <h3>Dados do fabricante</h3>
+            <div class="grid-2">
+                <div class="property-form-field field">
+                    <label asp-for="Manufacturer">Fabricante <span class="optional">(opcional)</span></label>
+                    <input asp-for="Manufacturer" class="form-control" autocomplete="organization" placeholder="Ex.: DJI" />
+                    <span asp-validation-for="Manufacturer" class="text-danger"></span>
+                </div>
+                <div class="property-form-field field">
+                    <label asp-for="Model">Modelo <span class="optional">(opcional)</span></label>
+                    <input asp-for="Model" class="form-control" autocomplete="off" placeholder="Ex.: Agras T40" />
+                    <span asp-validation-for="Model" class="text-danger"></span>
+                </div>
+                <div class="property-form-field field">
+                    <label asp-for="SerialNumber">Número de série <span class="optional">(opcional)</span></label>
+                    <input asp-for="SerialNumber" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="SerialNumber" class="text-danger"></span>
+                </div>
+                <div class="property-form-field field">
+                    <label asp-for="Status"></label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="@EquipmentStatus.Active">Disponível</option>
+                        <option value="@EquipmentStatus.UnderMaintenance">Em manutenção</option>
+                        <option value="@EquipmentStatus.Inactive">Inativo</option>
+                        <option value="@EquipmentStatus.Retired">Baixado</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
             </div>
-            <div class="property-form-field">
-                <label asp-for="Manufacturer"></label>
-                <input asp-for="Manufacturer" class="form-control" autocomplete="organization" />
-                <span asp-validation-for="Manufacturer" class="text-danger"></span>
-            </div>
-            <div class="property-form-field">
-                <label asp-for="Model"></label>
-                <input asp-for="Model" class="form-control" autocomplete="off" />
-                <span asp-validation-for="Model" class="text-danger"></span>
-            </div>
-            <div class="property-form-field">
-                <label asp-for="SerialNumber"></label>
-                <input asp-for="SerialNumber" class="form-control" autocomplete="off" />
-                <span asp-validation-for="SerialNumber" class="text-danger"></span>
-            </div>
-            <div class="property-form-field">
-                <label asp-for="Status"></label>
-                <select asp-for="Status" class="form-select">
-                    <option value="@EquipmentStatus.Active">Disponível</option>
-                    <option value="@EquipmentStatus.UnderMaintenance">Em manutenção</option>
-                    <option value="@EquipmentStatus.Inactive">Inativo</option>
-                    <option value="@EquipmentStatus.Retired">Baixado</option>
-                </select>
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-            <div class="property-form-field field-form-wide">
-                <label asp-for="Notes"></label>
+        </section>
+
+        <section class="form-section">
+            <span class="eyebrow">Observações</span>
+            <h3>Anotações do equipamento</h3>
+            <div class="property-form-field field">
+                <label asp-for="Notes">Observações <span class="optional">(opcional)</span></label>
                 <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="Notes" class="text-danger"></span>
             </div>
-        </div>
-        <div class="drone-disclaimer">
-            <strong>Sem integração de voo</strong>
-            <span>O cadastro serve para organização interna. O sistema não envia comandos nem declara que o drone está conectado.</span>
-        </div>
-        <div class="property-form-actions">
+            <div class="notice" role="note">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8h.01M11 12h1v5h1" />
+                </svg>
+                <p><strong>Sem integração de voo.</strong> O cadastro serve para organização interna. O sistema não envia comandos nem declara que o drone está conectado.</p>
+            </div>
+        </section>
+
+        <div class="property-form-actions form-actions">
             <button type="submit" class="btn property-primary-button" disabled="@(Model.Properties.Count == 0)">Salvar drone</button>
             <a asp-action="Index" class="btn property-cancel-button">Cancelar</a>
         </div>

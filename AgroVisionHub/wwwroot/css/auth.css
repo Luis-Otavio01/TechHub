@@ -94,6 +94,7 @@ body.auth-page {
 .brand-copy h1 {
   max-width: 470px;
   margin-bottom: 20px;
+  color: #fff;
   font-size: clamp(2.4rem, 4vw, 3.6rem);
   font-weight: 600;
   letter-spacing: -0.02em;

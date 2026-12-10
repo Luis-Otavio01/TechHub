@@ -93,7 +93,11 @@ else
         {
             <article class="property-card equipment-card">
                 <div class="property-card-top">
-                    <span class="property-card-icon" aria-hidden="true">I</span>
+                    <span class="property-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 5v6M13 5h6M5 11h22M8 11v4l-3 6M16 11v4l-2 6M24 11v4l3 6M4 21h24" />
+                        </svg>
+                    </span>
                     <span class="equipment-status">@Html.DisplayFor(_ => implement.Status)</span>
                 </div>
                 <h2>@implement.Name</h2>
@@ -103,10 +107,10 @@ else
                     <div><dt>Número de série</dt><dd>@(implement.SerialNumber ?? "Não informado")</dd></div>
                     <div><dt>Associação</dt><dd>@(implement.IsAssigned ? "Em uso por um trator" : "Sem associação ativa")</dd></div>
                 </dl>
-                <div class="property-card-actions">
+                <div class="card-actions property-card-actions">
                     <a asp-action="Details" asp-route-id="@implement.Id" class="btn property-card-primary">Detalhes</a>
                     <a asp-action="Edit" asp-route-id="@implement.Id" class="btn property-card-secondary">Editar</a>
-                    <a asp-action="Delete" asp-route-id="@implement.Id" class="property-delete-link">Excluir</a>
+                    <a asp-action="Delete" asp-route-id="@implement.Id" class="btn btn-danger property-delete-link">Excluir</a>
                 </div>
             </article>
         }

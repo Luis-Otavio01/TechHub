@@ -3,6 +3,11 @@
 @using AgroVisionHub.Models.Entities
 @{
     ViewData["Title"] = "Mapas agrícolas";
+    var hasMapFeatures =
+        Model.PropertyFeatures.Any(property => property.Latitude.HasValue && property.Longitude.HasValue)
+        || Model.FieldFeatures.Any(field =>
+            (field.Latitude.HasValue && field.Longitude.HasValue)
+            || !string.IsNullOrWhiteSpace(field.BoundaryCoordinates));
 }
 
 <section class="farm-map-page-header">
@@ -58,11 +63,11 @@
          aria-label="Mapa com as propriedades e talhões com coordenadas cadastradas"
          data-properties="@JsonSerializer.Serialize(Model.PropertyFeatures)"
          data-fields="@JsonSerializer.Serialize(Model.FieldFeatures)"></div>
-    @if (Model.FieldFeatures.Count == 0)
+    @if (!hasMapFeatures)
     {
         <div class="farm-map-empty" role="status">
-            <h2>Nenhuma área mapeada ainda</h2>
-            <p>Cadastre uma propriedade e seus talhões para visualizá-los aqui.</p>
+            <h2>Nenhuma localização cadastrada</h2>
+            <p>Cadastre as coordenadas da propriedade ou de um talhão para visualizá-los aqui.</p>
             <a class="btn btn-primary" asp-controller="Properties" asp-action="Create">Cadastrar propriedade</a>
         </div>
     }

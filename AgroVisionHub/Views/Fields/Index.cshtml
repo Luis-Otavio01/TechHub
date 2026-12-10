@@ -89,10 +89,10 @@ else
                     <div><dt>Plantio</dt><dd>@(field.PlantingDate?.ToString("dd/MM/yyyy") ?? "Não informado")</dd></div>
                     <div><dt>Colheita prevista</dt><dd>@(field.ExpectedHarvestDate?.ToString("dd/MM/yyyy") ?? "Não informada")</dd></div>
                 </dl>
-                <div class="property-card-actions">
+                <div class="card-actions property-card-actions">
                     <a asp-action="Details" asp-route-id="@field.Id" class="btn property-card-primary">Visualizar</a>
                     <a asp-action="Edit" asp-route-id="@field.Id" class="btn property-card-secondary">Editar</a>
-                    <a asp-action="Delete" asp-route-id="@field.Id" class="property-delete-link">Excluir</a>
+                    <a asp-action="Delete" asp-route-id="@field.Id" class="btn btn-danger property-delete-link">Excluir</a>
                 </div>
             </article>
         }

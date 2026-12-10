@@ -1,8 +1,12 @@
 @using Microsoft.AspNetCore.Mvc.Rendering
 @model AgroVisionHub.ViewModels.FieldFormViewModel
 
-<div class="field-form-grid">
-    <div class="property-form-field field-form-wide">
+<section class="field-form-section">
+    <div class="field-form-section-heading">
+        <span class="properties-eyebrow">IDENTIFICAÇÃO</span>
+        <h3>Dados do talhão</h3>
+    </div>
+    <div class="property-form-field field-form-wide field-property-select">
         <label asp-for="PropertyId"></label>
         <select asp-for="PropertyId"
                 asp-items="@(new SelectList((IEnumerable<AgroVisionHub.ViewModels.PropertyOptionViewModel>)ViewBag.Properties, nameof(AgroVisionHub.ViewModels.PropertyOptionViewModel.Id), nameof(AgroVisionHub.ViewModels.PropertyOptionViewModel.Name)))"
@@ -11,61 +15,116 @@
         </select>
         <span asp-validation-for="PropertyId" class="text-danger"></span>
     </div>
-    <div class="property-form-field">
-        <label asp-for="Name"></label>
-        <input asp-for="Name" class="form-control" autocomplete="off" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+    <div class="field-form-grid">
+        <div class="property-form-field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="form-control" autocomplete="off" placeholder="Ex.: Talhão Norte" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="property-form-field">
+            <label asp-for="Code"></label>
+            <input asp-for="Code" class="form-control" autocomplete="off" placeholder="Ex.: T-01" />
+            <span asp-validation-for="Code" class="text-danger"></span>
+        </div>
+    </div>
+</section>
+
+<section class="field-form-section">
+    <div class="field-form-section-heading">
+        <span class="properties-eyebrow">CULTIVO</span>
+        <h3>Cultura e área</h3>
+    </div>
+    <div class="field-form-grid grid-3">
+        <div class="property-form-field">
+            <label asp-for="CropType"></label>
+            <input asp-for="CropType" class="form-control" list="field-crops" placeholder="Ex.: Soja" />
+            <span asp-validation-for="CropType" class="text-danger"></span>
+        </div>
+        <div class="property-form-field">
+            <label asp-for="SoilType">Tipo de solo <span class="optional">(opcional)</span></label>
+            <input asp-for="SoilType" class="form-control" list="field-soils" placeholder="Ex.: Argiloso" />
+            <span asp-validation-for="SoilType" class="text-danger"></span>
+        </div>
+        <div class="property-form-field">
+            <label for="AreaHectares">Área</label>
+            <div class="field-form-input-suffix">
+                <input asp-for="AreaHectares" class="form-control" type="number" min="0.01" step="0.01" placeholder="0,00" />
+                <span>ha</span>
+            </div>
+            <span asp-validation-for="AreaHectares" class="text-danger"></span>
+        </div>
+    </div>
+    <datalist id="field-crops">
+        <option>Soja</option>
+        <option>Milho</option>
+        <option>Cana-de-açúcar</option>
+        <option>Café</option>
+        <option>Algodão</option>
+        <option>Feijão</option>
+    </datalist>
+    <datalist id="field-soils">
+        <option>Argiloso</option>
+        <option>Arenoso</option>
+        <option>Siltoso</option>
+        <option>Misto</option>
+    </datalist>
+</section>
+
+<section class="field-form-section">
+    <div class="field-form-section-heading">
+        <span class="properties-eyebrow">CALENDÁRIO</span>
+        <h3>Plantio e colheita</h3>
+    </div>
+    <div class="field-form-grid">
+        <div class="property-form-field">
+            <label asp-for="PlantingDate">Data de plantio <span class="optional">(opcional)</span></label>
+            <input asp-for="PlantingDate" class="form-control" type="date" min="2000-01-01" max="2100-12-31" />
+            <span asp-validation-for="PlantingDate" class="text-danger"></span>
+        </div>
+        <div class="property-form-field">
+            <label asp-for="ExpectedHarvestDate">Previsão de colheita <span class="optional">(opcional)</span></label>
+            <input asp-for="ExpectedHarvestDate" class="form-control" type="date" min="2000-01-01" max="2100-12-31" />
+            <span asp-validation-for="ExpectedHarvestDate" class="text-danger"></span>
+        </div>
+    </div>
+</section>
+
+<section class="field-form-section">
+    <div class="field-form-section-heading">
+        <span class="eyebrow">Localização <span class="optional">(opcional)</span></span>
+        <h3>Centro e limite geográfico</h3>
+    </div>
+    <div class="field-form-grid">
+        <div class="property-form-field">
+            <label asp-for="Latitude">Latitude do centro <span class="optional">(opcional)</span></label>
+            <input asp-for="Latitude" class="form-control" type="number" min="-90" max="90" step="0.000001" placeholder="-22.2965" />
+            <span asp-validation-for="Latitude" class="text-danger"></span>
+        </div>
+        <div class="property-form-field">
+            <label asp-for="Longitude">Longitude do centro <span class="optional">(opcional)</span></label>
+            <input asp-for="Longitude" class="form-control" type="number" min="-180" max="180" step="0.000001" placeholder="-48.5584" />
+            <span asp-validation-for="Longitude" class="text-danger"></span>
+        </div>
+        <div class="property-form-field field-form-wide">
+            <label asp-for="BoundaryCoordinates">Limite do talhão (GeoJSON Polygon) <span class="optional">(opcional)</span></label>
+            <textarea asp-for="BoundaryCoordinates"
+                      class="form-control field-geojson-input"
+                      rows="6"
+                      placeholder='{"type":"Polygon","coordinates":[[[-48.55,-22.29],[-48.54,-22.29],[-48.54,-22.30],[-48.55,-22.29]]]}'></textarea>
+            <span asp-validation-for="BoundaryCoordinates" class="text-danger"></span>
+            <small class="field-form-help">Use posições na ordem <code>[longitude, latitude]</code>, com os anéis fechados. Não informe coordenadas estimadas.</small>
+        </div>
+    </div>
+</section>
+
+<section class="field-form-section">
+    <div class="field-form-section-heading">
+        <span class="eyebrow">Observações</span>
+        <h3>Anotações do talhão</h3>
     </div>
     <div class="property-form-field">
-        <label asp-for="Code"></label>
-        <input asp-for="Code" class="form-control" autocomplete="off" />
-        <span asp-validation-for="Code" class="text-danger"></span>
-    </div>
-    <div class="property-form-field">
-        <label asp-for="CropType"></label>
-        <input asp-for="CropType" class="form-control" />
-        <span asp-validation-for="CropType" class="text-danger"></span>
-    </div>
-    <div class="property-form-field">
-        <label asp-for="SoilType"></label>
-        <input asp-for="SoilType" class="form-control" />
-        <span asp-validation-for="SoilType" class="text-danger"></span>
-    </div>
-    <div class="property-form-field">
-        <label asp-for="AreaHectares"></label>
-        <input asp-for="AreaHectares" class="form-control" type="number" min="0.01" step="0.01" />
-        <span asp-validation-for="AreaHectares" class="text-danger"></span>
-    </div>
-    <div class="property-form-field">
-        <label asp-for="PlantingDate"></label>
-        <input asp-for="PlantingDate" class="form-control" />
-        <span asp-validation-for="PlantingDate" class="text-danger"></span>
-    </div>
-    <div class="property-form-field">
-        <label asp-for="ExpectedHarvestDate"></label>
-        <input asp-for="ExpectedHarvestDate" class="form-control" />
-        <span asp-validation-for="ExpectedHarvestDate" class="text-danger"></span>
-    </div>
-    <div class="property-form-field">
-        <label asp-for="Latitude"></label>
-        <input asp-for="Latitude" class="form-control" type="number" min="-90" max="90" step="0.000001" />
-        <span asp-validation-for="Latitude" class="text-danger"></span>
-    </div>
-    <div class="property-form-field">
-        <label asp-for="Longitude"></label>
-        <input asp-for="Longitude" class="form-control" type="number" min="-180" max="180" step="0.000001" />
-        <span asp-validation-for="Longitude" class="text-danger"></span>
-    </div>
-    <div class="property-form-field field-form-wide">
-        <label asp-for="Description"></label>
-        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <label asp-for="Description">Descrição <span class="optional">(opcional)</span></label>
+        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Anotações sobre o talhão, histórico, acessos..."></textarea>
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
-    <div class="property-form-field field-form-wide">
-        <label asp-for="BoundaryCoordinates"></label>
-        <textarea asp-for="BoundaryCoordinates" class="form-control field-geojson-input" rows="6"
-                  placeholder="Cole aqui o GeoJSON Polygon do limite medido do talhão."></textarea>
-        <span asp-validation-for="BoundaryCoordinates" class="text-danger"></span>
-        <small class="field-form-help">Use posições GeoJSON na ordem [longitude, latitude], com os anéis fechados. Não informe coordenadas estimadas.</small>
-    </div>
-</div>
+</section>

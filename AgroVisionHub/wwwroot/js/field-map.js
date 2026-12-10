@@ -8,9 +8,17 @@
     const longitude = Number(element.dataset.longitude);
     const hasCenter = Number.isFinite(latitude) && Number.isFinite(longitude);
     const map = L.map(element, { scrollWheelZoom: false });
+    const bounds = L.latLngBounds([]);
     const layers = [];
 
-    // Não carregamos tiles externos: limites agrícolas não são enviados a provedores de mapas.
+    L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution: "Mapa © Esri",
+            maxZoom: 20
+        }
+    ).addTo(map);
+
     const geoJson = element.dataset.geojson;
     if (geoJson) {
         try {
@@ -21,7 +29,11 @@
                     fillOpacity: 0.35,
                     weight: 3
                 }
-            }).addTo(map);
+            });
+            const polygonBounds = polygon.getBounds();
+            if (polygonBounds.isValid()) {
+                bounds.extend(polygonBounds);
+            }
             layers.push(polygon);
         } catch {
             showMapError("Não foi possível interpretar o limite geográfico cadastrado.");
@@ -35,19 +47,13 @@
             fillColor: "#b7ed43",
             fillOpacity: 1,
             weight: 2
-        }).addTo(map));
+        }));
+        bounds.extend([latitude, longitude]);
     }
-
-    const bounds = L.latLngBounds([]);
-    layers.forEach(layer => {
-        const layerBounds = layer.getBounds();
-        if (layerBounds.isValid()) {
-            bounds.extend(layerBounds);
-        }
-    });
 
     if (bounds.isValid()) {
         map.fitBounds(bounds.pad(0.15), { maxZoom: 16 });
+        layers.forEach(layer => layer.addTo(map));
     } else {
         map.remove();
         element.hidden = true;

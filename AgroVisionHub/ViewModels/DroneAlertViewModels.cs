@@ -84,6 +84,44 @@ public sealed class DroneCreateViewModel : IValidatableObject
     }
 }
 
+public sealed class DroneEditViewModel : IValidatableObject
+{
+    public string PropertyName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Informe a identificação do drone.")]
+    [StringLength(150)]
+    [Display(Name = "Identificação")]
+    public string Name { get; set; } = string.Empty;
+
+    [StringLength(100)]
+    [Display(Name = "Fabricante")]
+    public string? Manufacturer { get; set; }
+
+    [StringLength(100)]
+    [Display(Name = "Modelo")]
+    public string? Model { get; set; }
+
+    [StringLength(100)]
+    [Display(Name = "Número de série")]
+    public string? SerialNumber { get; set; }
+
+    [EnumDataType(typeof(EquipmentStatus), ErrorMessage = "Selecione um status válido.")]
+    [Display(Name = "Status")]
+    public EquipmentStatus Status { get; set; } = EquipmentStatus.Active;
+
+    [StringLength(2000)]
+    [Display(Name = "Observações")]
+    public string? Notes { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (!Enum.IsDefined(Status))
+        {
+            yield return new ValidationResult("Selecione um status válido.", [nameof(Status)]);
+        }
+    }
+}
+
 public sealed class FieldAlertIndexViewModel
 {
     public FieldAlertStatus? Status { get; set; }

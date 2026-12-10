@@ -28,6 +28,10 @@
     {
         <div class="alert alert-success" role="status">@statusMessage</div>
     }
+    @if (TempData["DroneErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-warning" role="alert">@errorMessage</div>
+    }
 
     <form asp-action="Index" method="get" class="equipment-filter-form drone-filter-form">
         <div class="property-form-field">
@@ -63,16 +67,6 @@
     @if (Model.Drones.Count == 0)
     {
         <section class="drone-empty-state">
-            <span class="drone-empty-mark" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                    <rect x="9" y="10" width="6" height="4" rx="1.5" />
-                    <path d="M9 11 5 7M15 11l4-4M9 13l-4 4M15 13l4 4" />
-                    <circle cx="4" cy="6" r="2" />
-                    <circle cx="20" cy="6" r="2" />
-                    <circle cx="4" cy="18" r="2" />
-                    <circle cx="20" cy="18" r="2" />
-                </svg>
-            </span>
             <h2>Nenhum drone cadastrado</h2>
             <p>Adicione os equipamentos reais da propriedade para poder atribuí-los a uma vistoria de talhão.</p>
             @if (Model.Properties.Count == 0)
@@ -94,8 +88,13 @@
                     ? "drone-status-assigned"
                     : drone.Status == EquipmentStatus.Active
                         ? "drone-status-available"
-                        : "drone-status-other";
+                        : drone.Status == EquipmentStatus.UnderMaintenance
+                            ? "drone-status-maintenance"
+                            : "drone-status-other";
                 var statusLabel = drone.HasOpenAssignment ? "Em vistoria atribuída" : drone.StatusLabel;
+                var manufacturerMissing = string.IsNullOrWhiteSpace(drone.Manufacturer);
+                var modelMissing = string.IsNullOrWhiteSpace(drone.Model);
+                var serialNumberMissing = string.IsNullOrWhiteSpace(drone.SerialNumber);
                 <article class="drone-card">
                     <div class="drone-card-top">
                         <span class="drone-card-icon" aria-hidden="true">
@@ -103,28 +102,92 @@
                         </span>
                         <span class="drone-status-pill @statusClass">@statusLabel</span>
                     </div>
-                    <span class="drone-property-label">@drone.PropertyName</span>
-                    <h2>@drone.Name</h2>
-                    <p class="drone-model-line">
-                        @if (!string.IsNullOrWhiteSpace(drone.Manufacturer) || !string.IsNullOrWhiteSpace(drone.Model))
-                        {
-                            @($"{drone.Manufacturer} {drone.Model}".Trim())
-                        }
-                        else
-                        {
-                            <span>Fabricante e modelo não informados</span>
-                        }
-                    </p>
-                    <div class="drone-serial-line">
-                        <span>Número de série</span>
-                        <strong>@(drone.SerialNumber ?? "Não informado")</strong>
+                    <div class="drone-card-identity">
+                        <h2 class="drone-name">@drone.Name</h2>
+                        <span class="drone-property-label">@drone.PropertyName</span>
                     </div>
+                    <dl class="drone-specs">
+                        <div>
+                            <dt>Fabricante</dt>
+                            <dd class="@(manufacturerMissing ? "empty-value" : null)">@(manufacturerMissing ? "Não informado" : drone.Manufacturer)</dd>
+                        </div>
+                        <div>
+                            <dt>Modelo</dt>
+                            <dd class="@(modelMissing ? "empty-value" : null)">@(modelMissing ? "Não informado" : drone.Model)</dd>
+                        </div>
+                        <div>
+                            <dt>Número de série</dt>
+                            <dd class="@(serialNumberMissing ? "empty-value" : null)">@(serialNumberMissing ? "Não informado" : drone.SerialNumber)</dd>
+                        </div>
+                    </dl>
                     @if (drone.HasOpenAssignment)
                     {
                         <p class="drone-card-hint">O equipamento já está associado a uma vistoria em aberto.</p>
                     }
+                    <div class="card-actions drone-actions">
+                        <a class="btn btn-secondary"
+                           asp-action="Edit"
+                           asp-route-id="@drone.Id">Editar</a>
+                        <button class="btn btn-danger"
+                                type="button"
+                                data-delete-drone
+                                data-id="@drone.Id"
+                                data-name="@drone.Name"
+                                data-prop="@drone.PropertyName"
+                                data-delete-url="@Url.Action("Delete", "Drones", new { id = drone.Id })">
+                            Excluir
+                        </button>
+                    </div>
                 </article>
             }
         </div>
     }
+
+    <dialog id="del-drone" class="modal-dialog drone-delete-dialog" aria-labelledby="del-drone-title">
+        <div class="modal delete-confirmation-modal">
+            <div class="modal-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" />
+                </svg>
+            </div>
+            <h2 id="del-drone-title">Excluir drone?</h2>
+            <p>Confirme a exclusão de <strong id="del-drone-name"></strong>, da propriedade <strong id="del-drone-prop"></strong>.</p>
+            <p class="note">Se o drone estiver atribuído a alguma vistoria, a exclusão será bloqueada. Nenhum dado relacionado é removido em cascata.</p>
+            <form id="del-drone-form" class="modal-actions" method="post">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-secondary" type="button" data-close autofocus>Cancelar</button>
+                <button class="btn btn-danger-solid" type="submit">Sim, excluir</button>
+            </form>
+        </div>
+    </dialog>
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const dialog = document.getElementById("del-drone");
+            const form = document.getElementById("del-drone-form");
+
+            if (!(dialog instanceof HTMLDialogElement) || !(form instanceof HTMLFormElement)) {
+                return;
+            }
+
+            document.querySelectorAll("[data-delete-drone]").forEach(button => {
+                button.addEventListener("click", () => {
+                    document.getElementById("del-drone-name").textContent = button.dataset.name;
+                    document.getElementById("del-drone-prop").textContent = button.dataset.prop;
+                    form.action = button.dataset.deleteUrl;
+                    dialog.showModal();
+                });
+            });
+
+            dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+            dialog.addEventListener("click", event => {
+                if (event.target === dialog) {
+                    dialog.close();
+                }
+            });
+        })();
+    </script>
+}

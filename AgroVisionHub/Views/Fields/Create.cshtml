@@ -3,11 +3,15 @@
     ViewData["Title"] = "Novo talhão";
 }
 
-<div class="property-form-page">
+<div class="property-form-page field-form-page">
     <a asp-action="Index" class="property-back-link">&larr; Meus talhões</a>
-    <span class="properties-eyebrow">CADASTRO AGRÍCOLA</span>
-    <h1>Novo talhão</h1>
-    <p class="property-form-intro">Vincule o talhão a uma propriedade sua. As coordenadas e o limite geográfico são opcionais.</p>
+    <header class="field-create-header">
+        <div>
+            <span class="properties-eyebrow">CADASTRO AGRÍCOLA</span>
+            <h1>Novo talhão</h1>
+            <p class="property-form-intro">Vincule o talhão a uma propriedade sua. As coordenadas e o limite geográfico são opcionais.</p>
+        </div>
+    </header>
 
     @if (ViewBag.Properties.Count == 0)
     {
@@ -17,10 +21,10 @@
         </div>
     }
 
-    <form asp-action="Create" method="post" class="property-form-card">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <form asp-action="Create" method="post" class="property-form-card field-create-form">
+        <div asp-validation-summary="ModelOnly" class="text-danger field-form-validation-summary"></div>
         <partial name="_FieldFormFields" model="Model" />
-        <div class="property-form-actions">
+        <div class="property-form-actions field-form-actions">
             <button type="submit" class="btn property-primary-button" disabled="@(ViewBag.Properties.Count == 0)">Salvar talhão</button>
             <a asp-action="Index" class="btn property-cancel-button">Cancelar</a>
         </div>

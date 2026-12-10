@@ -3,15 +3,19 @@
     ViewData["Title"] = "Cadastrar produto";
 }
 
-<div class="property-form-page">
-    <a asp-action="Index" class="property-back-link">&larr; Produtos agrícolas</a>
-    <span class="properties-eyebrow">CATÁLOGO DO PRODUTOR</span>
-    <h1>Novo produto</h1>
-    <p class="property-form-intro">O produto será associado à sua conta; o estoque será registrado separadamente por propriedade e lote.</p>
-    <form asp-action="Create" method="post" class="property-form-card">
+<div class="property-form-page detail">
+    <a asp-action="Index" class="property-back-link back-link">&larr; Produtos agrícolas</a>
+    <header class="page-header">
+        <div>
+            <span class="eyebrow">Catálogo do produtor</span>
+            <h1 class="page-title">Novo produto</h1>
+            <p class="page-sub">O produto será associado à sua conta; o estoque será registrado separadamente por propriedade e lote.</p>
+        </div>
+    </header>
+    <form asp-action="Create" method="post" class="property-form-card form-card">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <partial name="_ProductFormFields" model="Model" />
-        <div class="property-form-actions">
+        <div class="property-form-actions form-actions">
             <button type="submit" class="btn property-primary-button">Salvar produto</button>
             <a asp-action="Index" class="btn property-cancel-button">Cancelar</a>
         </div>

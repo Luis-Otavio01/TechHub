@@ -1,9 +1,15 @@
 @model AgroVisionHub.ViewModels.FieldAlertDetailsViewModel
 @{
     ViewData["Title"] = "Detalhes do alerta";
+    var statusClass = Model.Status switch
+    {
+        FieldAlertStatus.Open => "field-alert-status-open",
+        FieldAlertStatus.Assigned => "field-alert-status-assigned",
+        _ => "field-alert-status-resolved"
+    };
 }
 
-<div class="field-ops-page">
+<div class="field-ops-page field-alert-details-page">
     <a asp-action="Index" class="property-back-link">&larr; Alertas de talhões</a>
 
     @if (TempData["FieldAlertStatusMessage"] is string statusMessage)
@@ -17,11 +23,11 @@
 
     <section class="field-alert-detail-hero">
         <div>
-            <span class="properties-eyebrow">@(Model.StatusLabel.ToUpperInvariant()) · @Model.ReportedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+            <span class="properties-eyebrow">ALERTA DE TALHÃO · @Model.ReportedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
             <h1>@Model.Title</h1>
             <p>@Model.PropertyName <b>·</b> @Model.FieldName</p>
         </div>
-        <span class="field-alert-status field-alert-status-large">@Model.StatusLabel</span>
+        <span class="field-alert-status field-alert-status-large @statusClass">@Model.StatusLabel</span>
     </section>
 
     <div class="field-alert-detail-grid">

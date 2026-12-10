@@ -1,35 +1,61 @@
 @model AgriculturalProductFormViewModel
-<div class="field-form-grid">
-    <div class="property-form-field">
-        <label asp-for="Name"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+
+<section class="form-section">
+    <span class="eyebrow">Identificação</span>
+    <h3>Nome e fabricante</h3>
+    <div class="grid-2">
+        <div class="property-form-field field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="form-control" placeholder="Ex.: Glifosato 480" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="property-form-field field">
+            <label asp-for="Manufacturer">Fabricante <span class="optional">(opcional)</span></label>
+            <input asp-for="Manufacturer" class="form-control" placeholder="Ex.: Nortox" />
+            <span asp-validation-for="Manufacturer" class="text-danger"></span>
+        </div>
     </div>
-    <div class="property-form-field">
-        <label asp-for="Manufacturer"></label>
-        <input asp-for="Manufacturer" class="form-control" />
-        <span asp-validation-for="Manufacturer" class="text-danger"></span>
+</section>
+
+<section class="form-section">
+    <span class="eyebrow">Classificação</span>
+    <h3>Categoria e medida</h3>
+    <div class="grid-2">
+        <div class="property-form-field field">
+            <label asp-for="Category"></label>
+            <select asp-for="Category" asp-items="Html.GetEnumSelectList<ProductCategory>()" class="form-select">
+                <option value="">Selecione</option>
+            </select>
+            <span asp-validation-for="Category" class="text-danger"></span>
+        </div>
+        <div class="property-form-field field">
+            <label asp-for="UnitOfMeasure"></label>
+            <input asp-for="UnitOfMeasure" class="form-control" list="product-units"
+                   placeholder="Ex.: kg, L, unidade" />
+            <datalist id="product-units">
+                <option>kg</option>
+                <option>g</option>
+                <option>L</option>
+                <option>mL</option>
+                <option>unidade</option>
+                <option>saco</option>
+            </datalist>
+            <span asp-validation-for="UnitOfMeasure" class="text-danger"></span>
+        </div>
     </div>
-    <div class="property-form-field">
-        <label asp-for="Category"></label>
-        <select asp-for="Category" asp-items="Html.GetEnumSelectList<ProductCategory>()" class="form-select">
-            <option value="">Selecione</option>
-        </select>
-        <span asp-validation-for="Category" class="text-danger"></span>
-    </div>
-    <div class="property-form-field">
-        <label asp-for="UnitOfMeasure"></label>
-        <input asp-for="UnitOfMeasure" class="form-control" placeholder="Ex.: kg, L, unidade" />
-        <span asp-validation-for="UnitOfMeasure" class="text-danger"></span>
-    </div>
-    <div class="property-form-field field-form-wide">
-        <label asp-for="ActiveIngredient"></label>
-        <input asp-for="ActiveIngredient" class="form-control" />
+</section>
+
+<section class="form-section">
+    <span class="eyebrow">Detalhes</span>
+    <h3>Composição e descrição</h3>
+    <div class="property-form-field field" style="margin-bottom:20px">
+        <label asp-for="ActiveIngredient">Princípio ativo <span class="optional">(quando aplicável)</span></label>
+        <input asp-for="ActiveIngredient" class="form-control" placeholder="Ex.: Glifosato" />
         <span asp-validation-for="ActiveIngredient" class="text-danger"></span>
     </div>
-    <div class="property-form-field field-form-wide">
-        <label asp-for="Description"></label>
+    <div class="property-form-field field">
+        <label asp-for="Description">Descrição <span class="optional">(opcional)</span></label>
         <textarea asp-for="Description" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
-</div>
+</section>
