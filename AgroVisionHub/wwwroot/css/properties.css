@@ -2753,6 +2753,45 @@
   border-color: var(--line);
 }
 
+@media (max-width: 720px) {
+  .home-dashboard .home-operational-strip,
+  .home-dashboard .home-insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-dashboard .home-weather-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .home-dashboard .home-weather-main {
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .home-dashboard .home-weather-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-left: 0;
+  }
+
+  .home-dashboard .home-schedule-list div {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .home-dashboard .home-schedule-list strong,
+  .home-dashboard .home-schedule-list small {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 540px) {
+  .home-dashboard .home-productivity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .properties-index-page {
   --ink: #14231a;
   --text: #2d3d33;

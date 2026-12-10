@@ -129,10 +129,6 @@ public sealed class AuthController(
         }
 
         await signInManager.SignInAsync(user, isPersistent: model.RememberMe);
-        if (string.Equals(user.Email, "pf@gmail.com", StringComparison.OrdinalIgnoreCase))
-        {
-            return RedirectToAction("Index", "Maps");
-        }
         return RedirectToLocal(model.ReturnUrl);
     }
 

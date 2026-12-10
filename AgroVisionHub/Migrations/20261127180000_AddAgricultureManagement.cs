@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AgroVisionHub.Migrations
 {
     /// <inheritdoc />
-    // Migração dos módulos de produtos agrícolas, estoque e operações.
     public partial class AddAgricultureManagement : Migration
     {
         /// <inheritdoc />

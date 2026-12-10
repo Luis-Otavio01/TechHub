@@ -92,7 +92,6 @@ public static class GeoJsonPolygonValidator
             }
 
             var values = position.EnumerateArray().ToArray();
-            // A ordem GeoJSON é longitude primeiro e latitude depois.
             if (!values[0].TryGetDecimal(out var longitude)
                 || !values[1].TryGetDecimal(out var latitude)
                 || longitude is < -180 or > 180

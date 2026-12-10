@@ -36,7 +36,6 @@ public class HomeController(
             .AsNoTracking()
             .Where(implement => implement.Property.OwnerUserId == ownerUserId);
 
-        // Todos os indicadores são consultados no banco e limitados às propriedades do produtor.
         var propertyCount = await properties.CountAsync();
         var fieldCount = await fields.CountAsync();
         var totalArea = await fields

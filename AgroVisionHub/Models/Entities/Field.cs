@@ -41,7 +41,6 @@ public class Field
     [Column(TypeName = "decimal(9,6)")]
     public decimal? Longitude { get; set; }
 
-    // O GeoJSON em texto facilita a futura migração para tipos espaciais do SQL Server.
     [MaxLength(262144)]
     [Column(TypeName = "nvarchar(max)")]
     public string? BoundaryCoordinates { get; set; }

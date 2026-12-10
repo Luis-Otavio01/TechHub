@@ -5,7 +5,6 @@ public sealed record EquipmentIntegrationDescriptor(
     string? Model,
     string? SerialNumber);
 
-/// <summary>Contrato para adaptadores específicos de integração, sem conexão simulada.</summary>
 public interface IEquipmentIntegrationProvider
 {
     string ProviderName { get; }
@@ -13,7 +12,6 @@ public interface IEquipmentIntegrationProvider
     bool Supports(EquipmentIntegrationDescriptor equipment);
 }
 
-/// <summary>Contrato para leitura futura de telemetria de tratores.</summary>
 public interface ITractorTelemetryProvider : IEquipmentIntegrationProvider
 {
     Task<TractorTelemetrySnapshot?> ReadLatestAsync(

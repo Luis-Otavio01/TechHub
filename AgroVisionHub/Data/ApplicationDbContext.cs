@@ -194,7 +194,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .WithMany()
                 .HasForeignKey(assignment => assignment.PropertyId)
                 .OnDelete(DeleteBehavior.Restrict);
-            // As FKs compostas garantem no banco que os dois equipamentos são da mesma propriedade.
             entity.HasOne(assignment => assignment.Tractor)
                 .WithMany(tractor => tractor.Assignments)
                 .HasForeignKey(assignment => new { assignment.TractorId, assignment.PropertyId })

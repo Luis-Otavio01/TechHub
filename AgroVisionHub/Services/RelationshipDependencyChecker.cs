@@ -65,7 +65,6 @@ public sealed class RelationshipDependencyChecker(ApplicationDbContext dbContext
                 continue;
             }
 
-            // A junção também detecta FKs compostas que apontam para chaves alternativas.
             var dependentTable = sqlHelper.DelimitIdentifier(tableName, dependentEntity.GetSchema());
             var principalTable = sqlHelper.DelimitIdentifier(
                 principalTableName,
